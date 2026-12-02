@@ -1,0 +1,224 @@
+/* The desktop (js/menubar.js): a Mac's way of working in DiceTV's clothes. Two glass pills along the top with the
+   menus and the clock, glossy window buttons, DiceTV's big tiles in the dock with die pips under what's open, and the
+   widgets. Settings, Desktop can turn the top bar off. */
+
+/* ---------- the bar on top: two glass pills, like DiceTV's, with a Mac's menus ---------- */
+#desk .mbar { position: absolute; left: 12px; right: 12px; top: 10px; height: 46px; z-index: 950; display: flex; align-items: center; gap: 10px;
+  pointer-events: none; font: 600 .9rem/1 var(--read); color: var(--ink); user-select: none; }
+#desk .mbar[hidden] { display: none; }
+#desk .mb-l, #desk .mb-r { pointer-events: auto; height: 46px; display: flex; align-items: center; gap: 1px; padding: 0 6px 0 5px; border-radius: 999px; min-width: 0;
+  background: var(--glass); -webkit-backdrop-filter: blur(22px) saturate(160%); backdrop-filter: blur(22px) saturate(160%);
+  box-shadow: inset 0 0 0 1px var(--line), inset 0 1px 0 rgba(255, 255, 255, .45), 0 10px 26px -14px rgba(0, 0, 0, .4); }
+#desk .mb-r { margin-left: auto; padding: 0 8px 0 6px; }
+#desk .mbar button { height: 34px; padding: 0 11px; border-radius: 999px; display: inline-flex; align-items: center; gap: 7px; color: inherit; font: inherit; white-space: nowrap; flex: none; }
+#desk .mbar button:hover, #desk .mbar button.open { background: color-mix(in srgb, var(--ink) 10%, transparent); }
+#desk .mbar button:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+/* the die, in its own tile like DiceTV's */
+#desk .mbar .mb-die { width: 36px; height: 36px; padding: 0; justify-content: center; border-radius: 12px; background: var(--glass-hi); box-shadow: inset 0 0 0 1px var(--line), inset 0 -2px 0 color-mix(in srgb, var(--ink) 12%, transparent); margin-right: 4px; }
+#desk .mbar .mb-die:hover, #desk .mbar .mb-die.open { background: var(--glass-hi); box-shadow: inset 0 0 0 2px var(--ink); }
+#desk .mbar .mb-app { padding: 0 12px 0 8px; }
+#desk .mbar .mb-app b { font: 500 1.18rem/1 var(--pixel); letter-spacing: .01em; }
+#desk .mbar .mb-m { color: color-mix(in srgb, var(--ink) 82%, transparent); }
+#desk .mb-r button { width: 36px; padding: 0; justify-content: center; }
+#desk .mb-r .mb-music { width: auto; max-width: 220px; padding: 0 10px; font: 700 .82rem/1 var(--read); }
+#desk .mb-r .mb-clock { width: auto; padding: 0 8px 0 10px; font: 500 1.08rem/1 var(--pixel); letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+#desk .mb-np { overflow: hidden; text-overflow: ellipsis; }
+#desk .mb-deuce svg { display: block; }
+@media (max-width: 980px) { #desk .mbar .mb-m { display: none; } #desk .mb-music, #desk .mb-shield { display: none !important; } }
+
+/* the rest of the desktop makes room */
+#desk.mac .wins, #desk.mac .dwid { top: 56px; bottom: 92px; }
+#desk.mac .dicons { top: 70px; left: auto; right: 16px; }
+#desk.mac .dtray { display: none; }
+#desk.mac .dhot { top: auto; bottom: 0; }
+.desk-mac.desk-on #qam { top: 64px; bottom: auto; right: 12px; height: min(640px, calc(100vh - 170px)); }
+
+/* the menus drop down like a Mac's, in DiceTV's glass: words only, a tick by the one that's on */
+.dmenu.dmenu-mb { min-width: 230px; padding: 6px; border-radius: 16px; gap: 0; }
+.dmenu.dmenu-mb > button { padding: 7px 10px 7px 6px; border-radius: 10px; gap: 6px; font: 600 .88rem/1.2 var(--read); }
+.dmenu.dmenu-mb > button:hover, .dmenu.dmenu-mb > button:focus-visible { background: var(--ink); color: var(--bg, #fff); }
+.dmenu.dmenu-mb > button:hover kbd, .dmenu.dmenu-mb > button:focus-visible kbd { color: inherit; opacity: .8; }
+.dmenu.dmenu-mb > button[aria-checked="true"]::after { content: none; }
+.dmenu.dmenu-mb > button[aria-checked="true"] .dmi::before { content: "✓"; font-weight: 700; font-size: .8rem; }
+.dmenu.dmenu-mb .dmi { width: 14px; text-align: center; }
+.dmenu.dmenu-mb kbd { font: 600 .74rem/1 var(--read); padding: 3px 6px; border-radius: 6px; background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.dmenu.dmenu-mb hr { margin: 5px 10px; }
+
+/* ---------- windows: DiceTV's glass, glossy buttons on the left, the app's tile and name in the middle ---------- */
+#desk.mac .win { border-radius: 20px; }
+#desk.mac .win.max { border-radius: 0; }
+#desk.mac .win > header { position: relative; height: 46px; gap: 9px; padding: 0 92px; justify-content: center;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--app, #7c9cff) 16%, transparent), transparent); }
+#desk.mac .win > header .wico { display: grid; flex: none; }
+#desk.mac .win > header .wico canvas { width: 22px !important; height: 22px !important; border-radius: 6px; }
+#desk.mac .win > header .wt { flex: 0 1 auto; text-align: center; font: 500 1.08rem/1 var(--pixel); letter-spacing: .01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#desk.mac .wbtns { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); gap: 9px; }
+/* candy buttons: a bright top, a darker lip underneath, like DiceTV's tiles */
+#desk.mac .wbtns button { width: 15px; height: 15px; border-radius: 50%; padding: 0;
+  background-image: radial-gradient(circle at 34% 28%, rgba(255, 255, 255, .8) 0 16%, transparent 18%);
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .22), inset 0 0 0 1px rgba(0, 0, 0, .12), 0 1px 0 rgba(255, 255, 255, .5); }
+#desk.mac .wbtns .wclose { order: -1; background-color: #ff5f57; color: rgba(90, 0, 0, .8); }
+#desk.mac .wbtns .wmin { background-color: #febc2e; color: rgba(110, 64, 0, .85); }
+#desk.mac .wbtns .wmax { background-color: #28c840; color: rgba(0, 84, 10, .85); }
+#desk.mac .wbtns button:hover { filter: brightness(1.04); }
+#desk.mac .wbtns .wclose:hover { background-color: #ff5f57; color: rgba(90, 0, 0, .8); }
+#desk.mac .wbtns .wclose .gl { width: 8px !important; height: 8px !important; opacity: 0; }
+#desk.mac .wbtns .wmin::before { width: 8px; height: 2px; opacity: 0; }
+#desk.mac .wbtns .wmax::before { width: 8px; height: 8px; box-shadow: none; border-radius: 0; background: currentColor; clip-path: polygon(0 0, 62% 0, 0 62%, 0 0, 38% 100%, 100% 100%, 100% 38%, 38% 100%); opacity: 0; }
+#desk.mac .wbtns:hover .wclose .gl, #desk.mac .wbtns:hover .wmin::before, #desk.mac .wbtns:hover .wmax::before, #desk.mac .wbtns:focus-within button::before, #desk.mac .wbtns:focus-within .gl { opacity: 1; }
+#desk.mac .win:not(.active) .wbtns button { background-color: color-mix(in srgb, var(--ink) 18%, var(--glass-hi)); background-image: none; }
+#desk.mac .win:not(.active) .wbtns:hover .wclose { background-color: #ff5f57; } #desk.mac .win:not(.active) .wbtns:hover .wmin { background-color: #febc2e; } #desk.mac .win:not(.active) .wbtns:hover .wmax { background-color: #28c840; }
+#desk.mac .win:not(.active) > header { background: none; }
+
+/* ---------- the dock: DiceTV's tiles, a name when you point at one, die pips under what's open ---------- */
+#desk.mac .dshelf { height: 76px; bottom: 10px; border-radius: 26px; padding: 0 10px; gap: 6px; max-width: calc(100vw - 32px); overflow: visible; }
+#desk.mac .pin, #desk.mac .task { position: relative; width: 56px; height: 56px; border-radius: 15px; display: grid; place-items: center; }
+#desk.mac .pin canvas, #desk.mac .task canvas { width: 50px !important; height: 50px !important; border-radius: 13px; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .2)) drop-shadow(0 6px 8px rgba(0, 0, 0, .18)); }
+#desk.mac .pin:hover, #desk.mac .task:hover { background: none; }
+#desk.mac .dshelf .launch { width: 50px; height: 50px; border-radius: 15px; }
+#desk.mac .dsep { height: 46px; margin: 0 4px; }
+/* the name, in DiceTV's label: white, or dark for the one you're on */
+#desk.mac .pin::before, #desk.mac .task::before { content: attr(data-name); position: absolute; bottom: calc(100% + 12px); left: 50%; transform: translateX(-50%); padding: 6px 11px; border-radius: 999px;
+  background: var(--glass-hi); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line), 0 6px 16px -8px rgba(0, 0, 0, .4); font: 600 .84rem/1 var(--read); white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .12s; }
+#desk.mac .pin:hover::before, #desk.mac .task:hover::before, #desk.mac .pin.is-focus::before, #desk.mac .pin:focus-visible::before, #desk.mac .task:focus-visible::before { opacity: 1; }
+#desk.mac .pin.is-focus::before, #desk.mac .pin:focus-visible::before, #desk.mac .task:focus-visible::before { background: var(--ink); color: var(--bg, #fff); }
+/* pips: one under what's open, two under the one you're in */
+#desk.mac .pin.open::after, #desk.mac .task::after { content: ""; position: absolute; bottom: -7px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 1.5px; background: var(--ink); opacity: .75; }
+#desk.mac .pin.active::after, #desk.mac .task.active::after { width: 5px; margin-left: -6.5px; opacity: 1; box-shadow: 8px 0 0 var(--ink); }
+/* magnify (Settings, Desktop): grows sideways and up together, quickly */
+#desk.mag .pin, #desk.mag .task, #desk.mag .dshelf .launch { transform: scale(var(--mag, 1)); transform-origin: 50% 100%; transition: transform .09s linear; }
+
+/* Home and the other desktop icons get DiceTV's label pills */
+#desk.mac .dicon b, #desk.mac .dicon span { padding: 4px 10px; border-radius: 999px; background: var(--glass-hi); color: var(--ink); text-shadow: none; box-shadow: inset 0 0 0 1px var(--line); font-weight: 600; }
+
+/* widgets: DiceTV's panels */
+#desk.mac .dw { border-radius: 24px; }
+
+/* ---------- the new widgets ---------- */
+.dw-mon { font: 700 .95rem/1.1 var(--read); }
+.dw-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; font: 600 .76rem/1 var(--read); font-variant-numeric: tabular-nums; }
+.dw-cal em { font-style: normal; color: var(--muted); font-size: .66rem; padding-bottom: 3px; }
+.dw-cal i { font-style: normal; height: 24px; display: grid; place-items: center; border-radius: 50%; position: relative; }
+.dw-cal i.today { background: #ff5f57; color: #fff; font-weight: 800; }
+.dw-cal i.due::after { content: ""; position: absolute; bottom: 1px; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--c, #4b7bec); }
+.dw-calendar .dw-b, .dw-shield .dw-b, .dw-week .dw-b { cursor: pointer; }
+.dw-rem { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.dw-rem li { display: flex; align-items: flex-start; gap: 9px; font: 700 .88rem/1.25 var(--read); }
+.dw-rem li span { display: grid; gap: 1px; min-width: 0; }
+.dw-rem li small { font-weight: 600; font-size: .74rem; color: var(--muted); }
+.dw-rem .dw-none { color: var(--muted); font-weight: 600; }
+.dw-tick { flex: none; width: 17px; height: 17px; margin-top: 1px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 40%, transparent); }
+.dw-tick:hover { background: color-mix(in srgb, #2fa59a 30%, transparent); box-shadow: inset 0 0 0 1.5px #2fa59a; }
+.dw-add input, .dw-cd input, .dw-ask input { width: 100%; min-width: 0; border: 0; border-radius: 9px; padding: 8px 10px; background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink); font: 600 .86rem/1.2 var(--read); }
+.dw-add input:focus, .dw-cd input:focus, .dw-ask input:focus { outline: 2px solid var(--c, #4b7bec); outline-offset: 0; }
+.dw-add { margin-top: 6px; }
+.dw-world { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.dw-world li { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 9px; padding: 3px 0; }
+.dw-world li > i { color: #e9a23b; } .dw-world li.night > i { color: #7c9cff; }
+.dw-world li span { display: grid; gap: 1px; font: 700 .9rem/1.15 var(--read); }
+.dw-world li small { font: 600 .72rem/1 var(--read); color: var(--muted); }
+.dw-world li span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.dw-world li b { font: 500 1.2rem/1 var(--pixel); font-variant-numeric: tabular-nums; }
+.dw-del { position: absolute; left: -2px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; opacity: 0; background: var(--glass-hi); }
+.dw-world li:hover .dw-del, .dw-del:focus-visible { opacity: .7; }
+.dw-sel { margin-top: 4px; max-width: 100%; border: 0; border-radius: 9px; padding: 6px 8px; background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink); font: 600 .8rem var(--read); }
+.dw-timer { --left: 0; }
+.dw-timer .dw-tleft { font-variant-numeric: tabular-nums; }
+.dw-timer::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 8px; height: 3px; border-radius: 2px; background: linear-gradient(90deg, #ef6a55 calc(var(--left) * 100%), color-mix(in srgb, var(--ink) 10%, transparent) 0); }
+.dw-tset { flex-wrap: wrap; }
+.dw-cd { display: grid; gap: 6px; }
+.dw-link { justify-self: start; padding: 0; font: 700 .78rem var(--read); color: var(--c, #4b7bec); }
+.dw-shield .dw-b > div:first-child { display: flex; align-items: center; gap: 12px; }
+.dw-shield .dw-b > div:first-child > div { display: grid; gap: 2px; }
+.dw-shield .dw-b span { font-size: .82rem; color: var(--muted); }
+.dw-top { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 5px; }
+.dw-top li { display: grid; gap: 3px; font: 700 .8rem/1 var(--read); }
+.dw-top li i { display: block; height: 5px; border-radius: 3px; width: var(--w); background: linear-gradient(90deg, #2bc4b2, #4b7bec); }
+.dw-modes .md-quick { background: none; padding: 0; box-shadow: none; }
+.dw-modes .md-qhead { display: none; }
+.dw-ask { display: flex; align-items: center; gap: 8px; }
+.dw-orb { flex: none; display: grid; }
+.dw-deuce .dw-b small { color: var(--muted); font-size: .74rem; }
+
+/* ---------- sized to the screen: --k is set from the screen's size (js/menubar.js): about 0.7 on a small
+   laptop or a TV at 720p, 1 on an ordinary monitor, a little over 1 on a big one ---------- */
+#desk.mac { --k: 1; --kb: var(--k); --kd: var(--k); --kw: min(1, var(--k)); }
+#desk.mac .mbar { left: calc(12px * var(--kb)); right: calc(12px * var(--kb)); top: calc(10px * var(--kb)); height: calc(46px * var(--kb)); gap: calc(10px * var(--kb));
+  font-size: calc(.9rem * (.45 + var(--kb) * .55)); }
+#desk.mac .mb-l, #desk.mac .mb-r { height: calc(46px * var(--kb)); }
+#desk.mac .mbar button { height: calc(34px * var(--kb)); padding: 0 calc(11px * var(--kb)); gap: calc(7px * var(--kb)); }
+#desk.mac .mbar .mb-die { width: calc(36px * var(--kb)); height: calc(36px * var(--kb)); padding: 0; border-radius: calc(12px * var(--kb)); }
+#desk.mac .mbar .mb-die canvas, #desk.mac .mbar .mb-die svg { width: calc(24px * var(--kb)) !important; height: calc(24px * var(--kb)) !important; }
+#desk.mac .mbar .mb-app b { font-size: calc(1.18rem * (.4 + var(--kb) * .6)); }
+#desk.mac .mb-r button { width: calc(36px * var(--kb)); padding: 0; }
+#desk.mac .mb-r .mb-music { width: auto; padding: 0 calc(10px * var(--kb)); }
+#desk.mac .mb-r .mb-clock { width: auto; padding: 0 calc(8px * var(--kb)) 0 calc(10px * var(--kb)); font-size: calc(1.08rem * (.4 + var(--kb) * .6)); }
+#desk.mac .mbar .gl, #desk.mac .mbar .mb-r svg { transform: scale(calc(.55 + var(--kb) * .45)); }
+#desk.mac .wins, #desk.mac .dwid { top: calc(56px * var(--kb)); bottom: calc(92px * var(--kd)); }
+#desk.mac .dicons { top: calc(70px * var(--kb)); }
+#desk.mac .dshelf { height: calc(76px * var(--kd)); bottom: calc(10px * var(--kd)); border-radius: calc(26px * var(--kd)); padding: 0 calc(10px * var(--kd)); gap: calc(6px * var(--kd)); }
+#desk.mac .pin, #desk.mac .task { width: calc(56px * var(--kd)); height: calc(56px * var(--kd)); border-radius: calc(15px * var(--kd)); }
+#desk.mac .pin canvas, #desk.mac .task canvas { width: calc(50px * var(--kd)) !important; height: calc(50px * var(--kd)) !important; border-radius: calc(13px * var(--kd)); }
+#desk.mac .dshelf .launch { width: calc(50px * var(--kd)); height: calc(50px * var(--kd)); border-radius: calc(15px * var(--kd)); }
+#desk.mac .dsep { height: calc(46px * var(--kd)); }
+#desk.mac .pin.open::after, #desk.mac .task::after { bottom: calc(-7px * var(--kd)); }
+#desk.mac .win > header { height: calc(46px * (.6 + var(--k) * .4)); }
+#desk.mac .win > header .wt { font-size: calc(1.08rem * (.5 + var(--k) * .5)); }
+.desk-mac.desk-on #qam { top: calc(64px * var(--kb)); }
+#desk .mbar .mb-shield .mb-sh { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .25)); }
+#desk .mbar .mb-shield:hover .mb-sh.on { filter: drop-shadow(0 0 6px rgba(67, 214, 189, .7)) drop-shadow(0 1px 1px rgba(0, 0, 0, .25)); }
+
+/* ---------- the Dice menu (js/dicemenu.js): under the die, top left (or over the dock's die) ---------- */
+#dicemenu { position: absolute; z-index: 960; width: min(600px, calc(100vw - 24px)); max-height: calc(100vh - 96px * var(--k, 1)); display: flex; flex-direction: column;
+  border-radius: 26px; padding: 14px 14px 10px; color: var(--ink); transform-origin: 24px 0; opacity: 0; transform: translateY(-6px) scale(.985);
+  transition: opacity .16s var(--ease), transform .2s var(--ease);
+  background: radial-gradient(120% 60% at 0% 0%, color-mix(in srgb, #7c9cff 16%, transparent), transparent 60%), radial-gradient(90% 50% at 100% 100%, color-mix(in srgb, #f5a623 12%, transparent), transparent 65%), var(--glass-hi); }
+#dicemenu.up { transform-origin: 24px 100%; transform: translateY(6px) scale(.985); }
+#dicemenu.on { opacity: 1; transform: none; }
+#dicemenu[hidden] { display: none; }
+.dm-head { display: flex; align-items: center; gap: 10px; padding: 2px 4px 10px; }
+.dm-head > b { font: 500 1.5rem/1 var(--pixel); letter-spacing: .01em; }
+.dm-brand { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: var(--glass-hi); box-shadow: inset 0 0 0 1px var(--line), inset 0 -2px 0 color-mix(in srgb, var(--ink) 12%, transparent); }
+.dm-die { image-rendering: pixelated; display: block; }
+.dm-me { margin-left: auto; display: flex; align-items: center; gap: 8px; padding: 4px 12px 4px 4px; border-radius: 999px; font: 700 .9rem/1 var(--read); }
+.dm-me canvas { width: 30px; height: 30px; border-radius: 50%; image-rendering: pixelated; }
+.dm-me:hover, .dm-me:focus-visible { background: color-mix(in srgb, var(--ink) 8%, transparent); outline: none; }
+.dm-find { display: flex; align-items: center; gap: 10px; padding: 0 14px; height: 44px; border-radius: 14px; background: color-mix(in srgb, var(--ink) 7%, transparent); box-shadow: inset 0 0 0 1px var(--line); }
+.dm-find:focus-within { box-shadow: inset 0 0 0 2px #4b7bec; background: var(--bg); }
+.dm-find input { flex: 1; min-width: 0; border: 0; background: none; color: var(--ink); font: 600 1rem/1 var(--read); outline: none; }
+.dm-body { overflow-y: auto; padding: 4px 2px 8px; margin-top: 6px; min-height: 140px; }
+.dm-h { display: flex; align-items: baseline; gap: 10px; padding: 12px 6px 6px; }
+.dm-h b { font: 700 .86rem/1 var(--read); }
+.dm-h small { color: var(--muted); font-size: .78rem; }
+.dm-link { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; font: 700 .78rem/1 var(--read); background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.dm-link:hover, .dm-link:focus-visible { background: var(--ink); color: var(--bg); outline: none; }
+.dm-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; }
+.dm-app { display: grid; justify-items: center; gap: 6px; padding: 10px 2px 8px; border-radius: 14px; font: 600 .78rem/1.2 var(--read); text-align: center; min-width: 0; }
+.dm-app span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dm-app canvas { filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .18)); }
+.dm-app:hover, .dm-app:focus-visible, .dm-row:hover, .dm-row:focus-visible { background: color-mix(in srgb, var(--ink) 8%, transparent); outline: none; }
+.dm-app:focus-visible, .dm-row:focus-visible { box-shadow: inset 0 0 0 2px var(--ink); }
+.dm-list { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 6px; }
+.dm-letter { grid-column: 1 / -1; font: 500 .95rem/1 var(--pixel); color: var(--muted); padding: 10px 8px 2px; font-style: normal; }
+.dm-row { display: flex; align-items: center; gap: 10px; padding: 7px 10px 7px 7px; border-radius: 12px; font: 700 .9rem/1.2 var(--read); text-align: left; min-width: 0; }
+.dm-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dm-row small { margin-left: auto; color: var(--muted); font: 600 .74rem/1 var(--read); flex: none; }
+.dm-row canvas { flex: none; border-radius: 8px; }
+.dm-recent { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 6px; }
+.dm-ask, .dm-sum { grid-column: 1 / -1; width: 100%; margin-top: 8px; background: color-mix(in srgb, #7c9cff 12%, transparent); }
+.dm-sum { margin: 2px 0 6px; background: color-mix(in srgb, #f5a623 16%, transparent); font: 500 1.15rem/1.1 var(--pixel); }
+.dm-orb { display: grid; flex: none; }
+.dm-foot { display: flex; align-items: center; gap: 6px; padding: 10px 2px 2px; border-top: 1px solid var(--line); }
+.dm-own { display: flex; gap: 4px; flex-wrap: wrap; }
+.dm-pill { display: inline-flex; align-items: center; gap: 7px; padding: 7px 11px; border-radius: 999px; font: 700 .8rem/1 var(--read); }
+.dm-pill:nth-child(1) .gl { color: #2fa59a; } .dm-pill:nth-child(2) .gl { color: #e8913a; } .dm-pill:nth-child(3) .gl { color: #4b7bec; }
+.dm-pill:hover, .dm-pill:focus-visible, .dm-pw:hover, .dm-pw:focus-visible { background: color-mix(in srgb, var(--ink) 9%, transparent); outline: none; }
+.dm-power { margin-left: auto; display: flex; gap: 2px; }
+.dm-pw { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; }
+.dm-pw:last-child:hover { background: #ff4d5e; color: #fff; }
+#desk .dshelf .launch[data-die] { display: grid; place-items: center; background: none; }
+#desk .dshelf .launch[data-die] .dm-die { width: calc(34px * var(--kd, 1)) !important; height: calc(34px * var(--kd, 1)) !important; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .25)); }
+#desk .dshelf .launch[data-die]:hover .dm-die, #desk .dshelf .launch.open .dm-die { transform: rotate(-8deg); transition: transform .2s var(--spring); }
+#desk .mbar .mb-die .dm-die { width: calc(24px * var(--kb, 1)) !important; height: calc(24px * var(--kb, 1)) !important; }
+@media (max-width: 640px) { .dm-grid { grid-template-columns: repeat(4, 1fr); } .dm-list, .dm-recent { grid-template-columns: 1fr; } .dm-pill span { display: none; } }
+#desk.mac .dw { transform: scale(var(--kw)); transform-origin: 0 0; }
