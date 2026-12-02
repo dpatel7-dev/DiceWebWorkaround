@@ -1,0 +1,11 @@
+{
+  "name": "den",
+  "version": "2.3.0",
+  "description": "A code editor that opens in your browser, made for learning: files, search, git, terminals, split view, live previews, and Ember the fox, who explains things and can change your code (showing you exactly what changes first).",
+  "bin": { "den": "bin/den.js" },
+  "scripts": { "test": "node --test", "start": "node bin/den.js" },
+  "engines": { "node": ">=18" },
+  "license": "MIT",
+  "repository": "github:dpatel7-dev/Den",
+  "files": ["bin", "src", "web", "install.sh", "install.ps1", "README.md", "CHANGELOG.md"]
+}

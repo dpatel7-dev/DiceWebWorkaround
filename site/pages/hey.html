@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hey - say what you want, get the Terminal command</title>
+<meta name="description" content="Type what you want to do in plain words. hey gives you the command, explains it, tells you how risky it is, and runs it when you press Enter.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  /* hey: the site's plain white (or black at night) with hey's own colour and
+     typeface, and the picture of hey in the colours it really has. */
+  .page { --c: #f2c14e; --display: "Fredoka", system-ui, sans-serif; }
+  .screen { --bg: #1c1712; --panel: #261f18; --ink: #f6ecdc; --muted: #b3a491; --line: #3a3026; --accent: #f2c14e; --accent-ink: #f7d47e; --dark: #120e0a; --dark-ink: #f6ecdc; --soft: #2e251c; }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="ahero wrap">
+    <div>
+      <h1>hey</h1>
+      <p class="tagline">Say what you want. Get the command.</p>
+      <p class="lede">Not sure what to type in Terminal? Just say it: <b>"find big files in my downloads"</b>. hey gives you the command, explains it in plain words and tells you how risky it is. Nothing runs until you press Enter. Biscuit the dog fetches the commands.</p>
+      <p class="ahero-go"><a class="btn" href="#get">Get hey</a><span>Free. Version {{hey_version}}.</span></p>
+    </div>
+    <div class="stage" id="stage" role="img" aria-label="Biscuit the dog" style="--c:#f2c14e"><canvas class="stage-bg"></canvas><canvas class="stage-who"></canvas></div>
+  </header>
+
+  <section class="wrap demo" aria-label="What hey looks like">
+    <div class="window"><div class="wbar" aria-hidden="true"><i></i><i></i><i></i><span>hey</span></div><div class="screen"><div class="mock term">
+<div class="row"><b style="color:#e0a458">›</b> find big files in my downloads</div>
+<div class="row"> </div>
+<div class="row">    <b style="color:#9fd8ff">find ~/Downloads -type f -size +100M</b></div>
+<div class="row"> </div>
+<div class="row">  Lists the files in your Downloads that are bigger than 100 MB.</div>
+<div class="row"> </div>
+<div class="row">  <b style="color:#8fd16a">● Safe</b><span class="dim">: it only looks, nothing changes.</span></div>
+<div class="row"> </div>
+<div class="row">  <span style="background:#e0a458;color:#1b1410;font-weight:700"> enter </span> <b>run it</b>   <span style="color:#e0a458">c</span> <span class="dim">copy</span>   <span style="color:#e0a458">e</span> <span class="dim">explain each part</span>   <span style="color:#e0a458">n</span> <span class="dim">no thanks</span></div>
+</div></div></div>
+  </section>
+
+  <section class="wrap" id="get" aria-labelledby="get-title">
+    <div class="gethead"><h2 id="get-title">Get hey</h2><div class="os" role="group" aria-label="Your computer"><button type="button" data-os="sh" aria-pressed="true">Mac or Linux</button><button type="button" data-os="ps1" aria-pressed="false">Windows</button></div></div>
+    <div class="getbox">
+    <ol class="steps3">
+      <li><b>Open <span class="where">Terminal</span></b><p>Not sure how? <a href="/start">The picture guide shows you.</a></p></li>
+      <li><b>Copy the line below, paste it in, press Enter</b><p>Press Copy, then click in <span class="where">Terminal</span> and paste.</p></li>
+      <li><b>Type <code>hey</code> and press Enter</b><p>Already have pca? Pick hey there instead.</p></li>
+    </ol>
+    <div class="cmd"><code id="cmd">curl -fsSL {{origin}}/hey/install.sh | sh</code><button type="button" id="copy">Copy</button></div>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="use-title">
+    <h2 id="use-title">Using it</h2>
+    <dl class="uses">
+      <dt><code>hey how much space is left</code></dt><dd>the command for it, explained; Enter runs it</dd>
+      <dt><code>hey explain git stash</code></dt><dd>what any command does, piece by piece</dd>
+      <dt><code>hey</code></dt><dd>ask one thing after another</dd>
+      <dt><code>hey setup</code></dt><dd>set up free AI (about a minute)</dd>
+      <dt><code>c / e / t / n</code></dt><dd>copy it, explain each part, tell it what to change, no thanks</dd>
+    </dl>
+  </section>
+
+  <section class="wrap" aria-labelledby="safe-title">
+    <h2 id="safe-title">How careful it is</h2>
+    <ul class="rules">
+      <li><b style="color:#8fd16a">● Safe</b>: it only looks. Enter runs it.</li>
+      <li><b style="color:#f2c14e">● Careful</b>: it moves, makes or changes something. hey asks "Run it? y/n" first.</li>
+      <li><b style="color:#ff6b6b">● Risky</b>: it deletes things for good, uses sudo, runs a script from the internet, or can break things. You type <code>yes</code> first.</li>
+      <li>hey has its own rules for this, so a careless AI answer can't slip through as "safe".</li>
+    </ul>
+  </section>
+
+  {{neighbours}}
+  <footer class="wrap foot"><a href="https://github.com/dpatel7-dev/hey">hey's source code</a><a href="/new">What's new in every app</a></footer>
+</main>
+<script>
+{{art}}
+drawStage(document.getElementById('stage'), 'hey');
+setupGet('hey');
+</script>
+</body>
+</html>

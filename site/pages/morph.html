@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>morph - turn any file into any other, on your own computer</title>
+<meta name="description" content="morph converts videos, songs, photos, documents, e-books and more: about 2,000 conversions between 127 formats, plus PDF tools. It runs on your own computer and opens in its own window.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  /* morph: the site's plain white (or black at night) with morph's own colour and
+     typeface, and the picture of morph in the colours it really has. */
+  .page { --c: #d39cf5; --display: "Bricolage Grotesque", system-ui, sans-serif; }
+  .screen { --bg: #111219; --panel: #1c1d29; --ink: #eceef6; --muted: #9c9eb6; --line: #2c2d3c; --accent: #cbbcff; --accent-ink: #ddd3ff; --dark: #0b0c12; --dark-ink: #eceef6; --soft: #1a1a2b; }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="ahero wrap">
+    <div>
+      <h1>morph</h1>
+      <p class="tagline">Turn any file into any other.</p>
+      <p class="lede">A video, and you only want the sound? A photo your computer won't open? A Word file that has to be a PDF? morph converts it <b>right on your computer</b>: about 2,000 conversions between 127 formats, plus tools to merge, split and shrink PDFs. Luma the jellyfish drifts along while it works.</p>
+      <p class="ahero-go"><a class="btn" href="#get">Get morph</a><span>Free. Version {{morph_version}}.</span></p>
+    </div>
+    <div class="stage" id="stage" role="img" aria-label="Luma the jellyfish" style="--c:#d39cf5"><canvas class="stage-bg"></canvas><canvas class="stage-who"></canvas></div>
+  </header>
+
+  <section class="wrap demo" aria-label="What morph looks like">
+    <div class="window"><div class="wbar" aria-hidden="true"><i></i><i></i><i></i><span>morph</span></div><div class="screen"><style>
+  .morph-mock { display: grid; gap: 14px; }
+  .morph-mock .pair { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; color: var(--muted); font-size: 1rem; }
+  .morph-mock .fmt { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 10px; padding: 7px 12px; color: var(--ink); font-weight: 700; }
+  .morph-mock i { font: 800 .72rem/1 var(--sans); font-style: normal; padding: 4px 6px; border-radius: 5px; }
+  .morph-mock .files { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .morph-mock .file { display: grid; grid-template-columns: 1fr auto; gap: 4px 14px; align-items: center; padding: 12px 16px; border-top: 1px solid var(--line); }
+  .morph-mock .file:first-child { border-top: 0; }
+  .morph-mock .name { font-weight: 700; }
+  .morph-mock .name small { color: var(--muted); font-weight: 400; margin-left: 8px; }
+  .morph-mock .bar { grid-column: 1 / -1; height: 6px; border-radius: 99px; background: var(--line); }
+  .morph-mock .bar b { display: block; height: 100%; width: 64%; border-radius: inherit; background: var(--accent); }
+  .morph-mock .st { color: var(--muted); font-size: .9rem; }
+  .morph-mock .dl { background: var(--accent); color: #1b1430; font-weight: 700; font-size: .9rem; padding: 7px 14px; border-radius: 9px; }
+</style>
+<div class="mock morph-mock">
+  <div class="pair">Convert <span class="fmt"><i style="background:#3d2a2a;color:#ff7a66">MOV</i>QuickTime movie</span> to <span class="fmt"><i style="background:#2a2547;color:#a48bff">MP3</i>MP3 audio</span></div>
+  <div class="files">
+    <div class="file"><span class="name">beach-day.mov<small>48 MB &rarr; MP3</small></span><span class="st">Converting&hellip; 64%</span><span class="bar"><b></b></span></div>
+    <div class="file"><span class="name">IMG_2041.heic<small>3.1 MB &rarr; JPG</small></span><span class="dl">Download</span></div>
+    <div class="file"><span class="name">essay.docx<small>84 KB &rarr; PDF</small></span><span class="dl">Download</span></div>
+  </div>
+</div></div></div>
+  </section>
+
+  <section class="wrap" id="get" aria-labelledby="get-title">
+    <div class="gethead"><h2 id="get-title">Get morph</h2><div class="os" role="group" aria-label="Your computer"><button type="button" data-os="sh" aria-pressed="true">Mac or Linux</button><button type="button" data-os="ps1" aria-pressed="false">Windows</button></div></div>
+    <div class="getbox">
+    <ol class="steps3">
+      <li><b>Open <span class="where">Terminal</span></b><p>Not sure how? <a href="/start">The picture guide shows you.</a></p></li>
+      <li><b>Copy the line below, paste it in, press Enter</b><p>Press Copy, then click in <span class="where">Terminal</span> and paste.</p></li>
+      <li><b>Type <code>morph</code> and press Enter</b><p>Already have pca? Pick morph there instead.</p></li>
+    </ol>
+    <div class="cmd"><code id="cmd">curl -fsSL {{origin}}/morph/install.sh | sh</code><button type="button" id="copy">Copy</button></div>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="use-title">
+    <h2 id="use-title">Using it</h2>
+    <dl class="uses">
+      <dt><code>morph</code></dt><dd>opens morph in its own window: drop files in, pick a format, click Convert</dd>
+      <dt><code>Choose files</code></dt><dd>or drag them in, or paste one with ⌘V</dd>
+      <dt><code>PDF tools</code></dt><dd>merge, split, shrink or rotate PDFs, or turn photos into one PDF</dd>
+      <dt><code>morph update</code></dt><dd>get the newest morph</dd>
+      <dt><code>morph repair</code></dt><dd>set it up again if it won't start</dd>
+      <dt><code>Ctrl+C</code></dt><dd>in the Terminal window: closes morph</dd>
+    </dl>
+  </section>
+
+  <section class="wrap" aria-labelledby="safe-title">
+    <h2 id="safe-title">Good to know</h2>
+    <ul class="rules">
+      <li>morph needs <b>Python 3</b>. On a Mac, if you don't have it: type <code>xcode-select --install</code> in Terminal and click Install.</li>
+      <li>The first start takes <b>a few minutes</b> while morph installs its converters. After that it opens in seconds.</li>
+      <li>Your files never leave your computer. Converted files are deleted after an hour.</li>
+      <li>Keep the Terminal window open while you convert; closing it closes morph.</li>
+    </ul>
+  </section>
+
+  {{neighbours}}
+  <footer class="wrap foot"><a href="https://github.com/dpatel7-dev/morph">morph's source code</a><a href="/new">What's new in every app</a></footer>
+</main>
+<script>
+{{art}}
+drawStage(document.getElementById('stage'), 'morph');
+setupGet('morph');
+</script>
+</body>
+</html>

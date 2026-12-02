@@ -1,0 +1,18 @@
+{
+  "name": "shoo",
+  "version": "1.4.0",
+  "description": "Blocks ads: Google's full-page ads, banners, pop-ups, trackers, and the ads on YouTube. No administrator needed. Bramble the hedgehog keeps them out.",
+  "bin": { "shoo": "bin/shoo.js" },
+  "scripts": { "test": "node --test" },
+  "engines": { "node": ">=18" },
+  "repository": "github:dpatel7-dev/shoo",
+  "files": [
+    "bin",
+    "src",
+    "web",
+    "install.sh",
+    "install.ps1",
+    "README.md",
+    "CHANGELOG.md"
+  ]
+}

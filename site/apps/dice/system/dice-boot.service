@@ -1,0 +1,16 @@
+[Unit]
+Description=Dice start-up (applies dice.json, then starts the desktop)
+After=local-fs.target NetworkManager.service userconfig.service live-config.service systemd-user-sessions.service dice.service
+Wants=dice.service
+# the start-up screen stays (and says what's happening) until the desktop is on its way, instead
+# of a black screen while dice.json or Raspberry Pi Imager's settings join the Wi-Fi
+Before=plymouth-quit.service plymouth-quit-wait.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/dice/bin/dice-boot
+TimeoutStartSec=180
+StandardOutput=journal+console
+
+[Install]
+WantedBy=multi-user.target

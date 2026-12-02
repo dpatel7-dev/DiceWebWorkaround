@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>scout - ask anything, get a clear answer from the web</title>
+<meta name="description" content="Ask a question and scout searches the web, reads the best pages and explains what it found in plain words, with a link to every source.">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,650&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  /* scout: the site's plain white (or black at night) with scout's own colour and
+     typeface, and the picture of scout in the colours it really has. */
+  .page { --c: #7c9cff; --display: "Newsreader", Georgia, serif; }
+  .screen { --bg: #fbfbf9; --panel: #ffffff; --ink: #1d2330; --muted: #5f6776; --line: #e3e6eb; --accent: #d98e1f; --accent-ink: #9a5f0a; --dark: #1d2330; --dark-ink: #f3f4f7; --soft: #fdf3e2; }
+  .scout-mock .q { font: 650 1.6rem/1.2 var(--display); margin-bottom: 12px; }
+  .scout-mock .srcs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .scout-mock .srcs span { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; font-size: .88rem; color: var(--muted); }
+  .scout-mock i, .scout-mock em { display: inline-grid; place-items: center; min-width: 20px; height: 20px; border-radius: 6px; color: #fff; font: 700 .72rem var(--read); font-style: normal; padding: 0 5px; vertical-align: 2px; }
+  .scout-mock p { margin: 0 0 8px; font-size: 1.1rem; }
+  .scout-mock ul { margin: 0 0 10px; padding-left: 1.2em; }
+  .scout-mock li::marker { color: var(--accent); }
+  .scout-mock .more { border-top: 1px solid var(--line); padding-top: 10px; color: var(--muted); font-size: .85rem; display: flex; flex-direction: column; gap: 6px; }
+  .scout-mock .more span { color: var(--ink); font-size: 1rem; }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="ahero wrap">
+    <div>
+      <h1>scout</h1>
+      <p class="tagline">Ask anything. Paste anything.</p>
+      <p class="lede">A chat that looks things up for you. scout searches the web, reads the best pages <b>at the same time</b>, and answers in plain words, with a little number on every fact that opens the website it came from. Paste code, a table or your notes and Pip tidies it up and explains it. Pip the owl does the reading.</p>
+      <p class="ahero-go"><a class="btn" href="#get">Get scout</a><span>Free. Version {{scout_version}}.</span></p>
+    </div>
+    <div class="stage" id="stage" role="img" aria-label="Pip the owl" style="--c:#7c9cff"><canvas class="stage-bg"></canvas><canvas class="stage-who"></canvas></div>
+  </header>
+
+  <section class="wrap demo" aria-label="What scout looks like">
+    <div class="window"><div class="wbar" aria-hidden="true"><i></i><i></i><i></i><span>scout</span></div><div class="screen"><div class="mock scout-mock">
+  <div class="q">How long do cats live?</div>
+  <div class="srcs"><span><i style="background:#2b5fa8">W</i>Wikipedia</span><span><i style="background:#1f9d7a">A</i>aspca.org</span><span><i style="background:#c2571a">V</i>vet.cornell.edu</span></div>
+  <p><b>Most indoor cats live about 12 to 18 years, and some reach their twenties.</b> <em style="background:#2b5fa8">1</em><em style="background:#c2571a">3</em></p>
+  <ul><li>Cats that stay indoors usually live longer than outdoor cats. <em style="background:#1f9d7a">2</em></li><li>Good food, check-ups and staying active all help. <em style="background:#c2571a">3</em></li></ul>
+  <div class="more">People also want to know<span>How old is my cat in human years?</span><span>Do indoor cats need shots?</span></div>
+</div></div></div>
+  </section>
+
+  <section class="wrap" id="get" aria-labelledby="get-title">
+    <div class="gethead"><h2 id="get-title">Get scout</h2><div class="os" role="group" aria-label="Your computer"><button type="button" data-os="sh" aria-pressed="true">Mac or Linux</button><button type="button" data-os="ps1" aria-pressed="false">Windows</button></div></div>
+    <div class="getbox">
+    <ol class="steps3">
+      <li><b>Open <span class="where">Terminal</span></b><p>Not sure how? <a href="/start">The picture guide shows you.</a></p></li>
+      <li><b>Copy the line below, paste it in, press Enter</b><p>Press Copy, then click in <span class="where">Terminal</span> and paste.</p></li>
+      <li><b>Type <code>scout</code> and press Enter</b><p>Already have pca? Pick scout there instead.</p></li>
+    </ol>
+    <div class="cmd"><code id="cmd">curl -fsSL {{origin}}/scout/install.sh | sh</code><button type="button" id="copy">Copy</button></div>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="use-title">
+    <h2 id="use-title">Using it</h2>
+    <dl class="uses">
+      <dt><code>scout</code></dt><dd>opens scout in a window: type a question and press Enter, then keep chatting</dd>
+      <dt><code>Paste anything</code></dt><dd>code, a table, JSON or notes becomes a neat card; press Enter and Pip explains it</dd>
+      <dt><code>scout why is the sky blue</code></dt><dd>the answer right in Terminal, with its sources</dd>
+      <dt><code>pbpaste | scout</code></dt><dd>explains whatever you copied, right in Terminal</dd>
+      <dt><code>Click a number</code></dt><dd>opens the website that fact came from</dd>
+      <dt><code>scout update</code></dt><dd>get the newest scout</dd>
+    </dl>
+  </section>
+
+  <section class="wrap" aria-labelledby="safe-title">
+    <h2 id="safe-title">Good to know</h2>
+    <ul class="rules">
+      <li>The first time, scout asks for a free AI key. Pick <b>Groq</b>, copy the key, paste it in: about a minute. If you use Tree of Thought, tidy, den or hey, it's already set up.</li>
+      <li>It searches with DuckDuckGo and Wikipedia, no account needed. A free Brave Search key (in Settings) makes results steadier.</li>
+      <li>Your chats stay on your computer, and you can delete them any time.</li>
+      <li>scout tells you when the websites disagree, or when it couldn't find the answer.</li>
+    </ul>
+  </section>
+
+  {{neighbours}}
+  <footer class="wrap foot"><a href="https://github.com/dpatel7-dev/scout">scout's source code</a><a href="/new">What's new in every app</a></footer>
+</main>
+<script>
+{{art}}
+drawStage(document.getElementById('stage'), 'scout');
+setupGet('scout');
+</script>
+</body>
+</html>

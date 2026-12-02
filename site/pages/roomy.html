@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>roomy - make room on your computer, safely</title>
+<meta name="description" content="roomy shows how full your disk is, finds the easy things to clear (old installers, caches, build leftovers) and moves them to the Trash, so you can always put them back.">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  /* roomy: the site's plain white (or black at night) with roomy's own colour and
+     typeface, and the picture of roomy in the colours it really has. */
+  .page { --c: #ff7a59; --display: "Rubik", system-ui, sans-serif; }
+  .screen { --bg: #0f1a1e; --panel: #152328; --ink: #e4eeea; --muted: #8aa3a0; --line: #24363a; --accent: #ff7a59; --accent-ink: #ff9a7f; --dark: #0a1316; --dark-ink: #e4eeea; --soft: #1b2e33; }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="ahero wrap">
+    <div>
+      <h1>roomy</h1>
+      <p class="tagline">Make room on your computer, safely.</p>
+      <p class="lede">Your disk is full and you don't know why. roomy shows you, ticks the easy things to clear, and clears them with one key. Everything goes to the <b>Trash first</b>, so you can change your mind. Shelly the hermit crab knows all about moving somewhere roomier.</p>
+      <p class="ahero-go"><a class="btn" href="#get">Get roomy</a><span>Free. Version {{roomy_version}}.</span></p>
+    </div>
+    <div class="stage" id="stage" role="img" aria-label="Shelly the hermit crab" style="--c:#ff7a59"><canvas class="stage-bg"></canvas><canvas class="stage-who"></canvas></div>
+  </header>
+
+  <section class="wrap demo" aria-label="What roomy looks like">
+    <div class="window"><div class="wbar" aria-hidden="true"><i></i><i></i><i></i><span>roomy</span></div><div class="screen"><div class="mock term">
+<div class="row"><b style="color:#ff7a59">roomy</b>   makes room on your computer  <span style="color:#e8c9a0">29.6 GB free of 494 GB</span></div>
+<div class="row"><span style="color:#f2c14e">██████████████████████████████████</span><span style="color:#24363a">██████</span>  <b style="color:#f2c14e">88% full</b></div>
+<div class="row dim">The ticked things below give back 18 GB.</div>
+<div class="row"> </div>
+<div class="row"><span style="color:#ff7a59">›</span> <span style="color:#8fc26a">●</span> <b>Old installers in Downloads</b>          <span style="color:#e8c9a0">2.1 GB</span></div>
+<div class="row dim">      Installers you downloaded more than a month ago.</div>
+<div class="row">  <span style="color:#8fc26a">●</span> App caches                           <span style="color:#e8c9a0">6.8 GB</span></div>
+<div class="row">  <span style="color:#8fc26a">●</span> Xcode leftovers                      <span style="color:#e8c9a0">9.1 GB</span></div>
+<div class="row">  <span class="dim">○</span> node_modules in old projects         <span style="color:#e8c9a0">1.2 GB</span></div>
+<div class="row">  <span class="dim">○</span> Empty the Trash                      <span style="color:#e8c9a0">4.2 GB</span></div>
+<div class="row"> </div>
+<div class="row"><b>Press Enter to clear 18 GB.</b> <span class="dim">Things go to the Trash first, and u puts them back.</span></div>
+</div></div></div>
+  </section>
+
+  <section class="wrap" id="get" aria-labelledby="get-title">
+    <div class="gethead"><h2 id="get-title">Get roomy</h2><div class="os" role="group" aria-label="Your computer"><button type="button" data-os="sh" aria-pressed="true">Mac or Linux</button><button type="button" data-os="ps1" aria-pressed="false">Windows</button></div></div>
+    <div class="getbox">
+    <ol class="steps3">
+      <li><b>Open <span class="where">Terminal</span></b><p>Not sure how? <a href="/start">The picture guide shows you.</a></p></li>
+      <li><b>Copy the line below, paste it in, press Enter</b><p>Press Copy, then click in <span class="where">Terminal</span> and paste.</p></li>
+      <li><b>Type <code>roomy</code> and press Enter</b><p>Already have pca? Pick roomy there instead.</p></li>
+    </ol>
+    <div class="cmd"><code id="cmd">curl -fsSL {{origin}}/roomy/install.sh | sh</code><button type="button" id="copy">Copy</button></div>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="use-title">
+    <h2 id="use-title">Using it</h2>
+    <dl class="uses">
+      <dt><code>roomy</code></dt><dd>open it: see what's using space, tick what to clear, press Enter</dd>
+      <dt><code>Space</code></dt><dd>tick or untick a row</dd>
+      <dt><code>u</code></dt><dd>put back what roomy just cleared</dd>
+      <dt><code>→</code></dt><dd>Biggest folders: look inside what takes the most space</dd>
+      <dt><code>roomy check</code></dt><dd>just list what could be cleared, changing nothing</dd>
+    </dl>
+  </section>
+
+  <section class="wrap" aria-labelledby="safe-title">
+    <h2 id="safe-title">How it stays safe</h2>
+    <ul class="rules">
+      <li>Everything goes to the <b>Trash</b> first, and <b>u</b> (or <code>roomy putback</code>) puts it back.</li>
+      <li>Emptying the Trash is the only thing that can't be undone, so it's <b>never ticked for you</b> and roomy asks first.</li>
+      <li>It only clears things that come back by themselves (caches, build files, package downloads) or that you threw away.</li>
+      <li>It only looks inside your home folder and never follows links somewhere else.</li>
+    </ul>
+  </section>
+
+  {{neighbours}}
+  <footer class="wrap foot"><a href="https://github.com/dpatel7-dev/roomy">roomy's source code</a><a href="/new">What's new in every app</a></footer>
+</main>
+<script>
+{{art}}
+drawStage(document.getElementById('stage'), 'roomy');
+setupGet('roomy');
+</script>
+</body>
+</html>

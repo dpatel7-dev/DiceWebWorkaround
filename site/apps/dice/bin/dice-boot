@@ -1,0 +1,661 @@
+#!/usr/bin/env python3
+"""
+dice-boot: runs at every start-up, as root, before the desktop.
+
+1. If there's a dice.json (made on the website) on the Pi card's "bootfs"
+   drive, a PC's EFI partition, or a USB stick, it applies it: your name, the computer's name, password,
+   Wi-Fi, time zone, keyboard, look, screen, apps, SSH and updates. Passwords
+   are then wiped from the file and it's renamed dice-applied.json, so it
+   only happens once. From the website's Make it yours it can also bring:
+   apps to install from Flathub (installed in the background once it's
+   online), your home screens arranged (DiceWeb takes those), and your own
+   files and folders, in a dice-files.zip next to dice.json, copied into
+   your home folder. Drop a new dice.json on the card to change things again,
+   or use one in Settings, This computer (diced calls apply() with it, or
+   `dice-boot --apply file.json` does the same from Terminal).
+   Only USB sticks and other removable drives are looked at, never the
+   computer's own disks, and they're opened read-only until a dice.json turns up.
+2. Starts the DiceOS desktop for the person who uses this computer.
+"""
+import glob
+import hashlib
+import json
+import os
+import pwd
+import re
+import shutil
+import subprocess
+import sys
+import time
+
+SETTINGS = '/etc/dice/settings.json'
+PLACES = ['/boot/firmware/dice.json', '/boot/dice.json', '/boot/efi/dice.json', '/etc/dice/dice.json']
+APPLIED = '/var/lib/dice/applied'  # fingerprints of files that couldn't be tidied (read-only sticks)
+SITE = os.environ.get('DICE_SITE', 'https://djp7.pythonanywhere.com')
+KEEP = ('name', 'look', 'world', 'buddy', 'boot', 'start', 'apps', 'homeassistant', 'suite', 'updates', 'keyboard', 'timezone', 'screen', 'computer', 'ssh',
+        # how DiceOS looks and behaves (DiceWeb takes these; see DiceOS's README for each)
+        'looks', 'accent', 'text', 'clock', 'units', 'sounds', 'nightlight', 'motion', 'ambient', 'deuce', 'tv', 'desk', 'shield',
+        # your home screens and websites as apps, arranged on the website (DiceWeb takes these too)
+        'layout', 'webapps')
+APP_ID = r'[A-Za-z][\w-]*(\.[\w-]+){2,}'  # a Flathub app, like org.videolan.VLC
+FLATHUB = 'https://dl.flathub.org/repo/flathub.flatpakrepo'
+
+
+def log(msg):
+    print('dice-boot: ' + msg, flush=True)
+
+
+def show(msg):
+    """A line under the turning die while the computer starts (only while the start-up screen is up)."""
+    log(msg)
+    if shutil.which('plymouth') and sh(['plymouth', '--ping'], timeout=3)[0] == 0:
+        sh(['plymouth', 'display-message', '--text=' + msg], timeout=3)
+
+
+def sh(cmd, **kw):
+    try:
+        p = subprocess.run(cmd, capture_output=True, text=True, timeout=kw.pop('timeout', 60), **kw)
+        return p.returncode, (p.stdout + p.stderr).strip()
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return 1, str(e)
+
+
+def user():
+    try:
+        return pwd.getpwuid(1000).pw_name
+    except KeyError:
+        return None
+
+
+def read(path):
+    try:
+        with open(path) as f:
+            return f.read().strip()
+    except OSError:
+        return ''
+
+
+def mounted():
+    """Devices that are already in use (the computer's own disks, the live USB DiceOS started from)."""
+    out = set()
+    for line in read('/proc/mounts').splitlines():
+        dev = line.split(' ')[0]
+        if dev.startswith('/dev/'):
+            out.add(os.path.realpath(dev))
+    return out
+
+
+def usb_parts(sys_block='/sys/block'):
+    """Partitions on USB sticks and other removable drives, never the computer's own disks."""
+    busy = mounted()
+    out = []
+    for blk in sorted(glob.glob(os.path.join(sys_block, 'sd*'))):
+        name = os.path.basename(blk)
+        removable = read(os.path.join(blk, 'removable')) == '1'
+        if '/usb' not in os.path.realpath(blk) and not removable:
+            continue
+        parts = sorted(os.path.basename(p) for p in glob.glob(os.path.join(blk, name + '*')) if os.path.basename(p)[len(name):].isdigit())
+        devs = ['/dev/' + p for p in parts] or ['/dev/' + name]
+        # a stick with anything of it already in use is the one DiceOS started from: leave it alone
+        if any(d in busy for d in devs + ['/dev/' + name]):
+            continue
+        out += devs
+    return out
+
+
+def find():
+    """(path to dice.json, mount point to undo or None)."""
+    for p in PLACES:
+        if os.path.isfile(p):
+            return p, None
+    mnt = '/run/dice/usb'
+    os.makedirs(mnt, exist_ok=True)
+    for dev in usb_parts():
+        if sh(['mount', '-o', 'ro,nosuid,nodev,noexec', dev, mnt], timeout=20)[0] != 0:
+            continue
+        p = os.path.join(mnt, 'dice.json')
+        if os.path.isfile(p):
+            log('found dice.json on ' + dev)
+            sh(['mount', '-o', 'remount,rw,nosuid,nodev,noexec', mnt], timeout=20)  # so it can be tidied up afterwards
+            return p, mnt
+        sh(['umount', mnt])
+    return None, None
+
+
+def fingerprint(path):
+    try:
+        with open(path, 'rb') as f:
+            return hashlib.sha256(f.read()).hexdigest()
+    except OSError:
+        return ''
+
+
+def wifi_device():
+    """The Wi-Fi card's name: wlan0 on a Pi, something like wlp2s0 on a PC."""
+    code, out = sh(['nmcli', '-t', '-f', 'DEVICE,TYPE', 'device'], timeout=10)
+    if code == 0:
+        for line in out.splitlines():
+            dev, _, kind = line.partition(':')
+            if kind == 'wifi' and dev:
+                return dev
+    return 'wlan0'
+
+
+def load(path):
+    try:
+        with open(path, encoding='utf-8-sig') as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else None
+    except (OSError, ValueError) as e:
+        log('could not read %s: %s' % (path, e))
+        return None
+
+
+def save_settings(data):
+    os.makedirs(os.path.dirname(SETTINGS), exist_ok=True)
+    cur = {}
+    if os.path.isfile(SETTINGS):
+        cur = load(SETTINGS) or {}
+    cur.update(data)
+    tmp = SETTINGS + '.tmp'
+    with open(tmp, 'w') as f:
+        json.dump(cur, f, indent=2)
+    os.replace(tmp, SETTINGS)
+    return cur
+
+
+def wait_for_networkmanager(seconds=40):
+    end = time.time() + seconds
+    while time.time() < end:
+        if sh(['nmcli', 'general', 'status'], timeout=5)[0] == 0:
+            return True
+        time.sleep(1)
+    return False
+
+
+def online(host='dl.flathub.org'):
+    import socket
+    try:
+        socket.create_connection((host, 443), timeout=8).close()
+        return True
+    except OSError:
+        return False
+
+
+def install_apps(ids, tries=120, wait=30):
+    """In the background after the first start: the apps picked on the website, from Flathub.
+    It waits for the internet (up to an hour). One that Flathub doesn't have for this computer
+    (Steam on a Pi, say) is skipped."""
+    ids = [a for a in ids if re.fullmatch(APP_ID, a)]
+    for _ in range(tries):
+        if online():
+            break
+        time.sleep(wait)
+    else:
+        log('never got online, so no apps were installed')
+        return []
+    if not shutil.which('flatpak'):
+        sh(['apt-get', 'update'], timeout=900)
+        sh(['apt-get', 'install', '-y', 'flatpak', 'xwayland'], timeout=1800)
+    sh(['flatpak', 'remote-add', '--system', '--if-not-exists', 'flathub', FLATHUB], timeout=300)
+    got = []
+    for a in ids:
+        code, out = sh(['flatpak', 'install', '--system', '-y', '--noninteractive', 'flathub', a], timeout=3600)
+        log(('installed ' + a) if code == 0 else ('could not install %s: %s' % (a, out[-300:])))
+        if code == 0:
+            got.append(a)
+    return got
+
+
+def copy_files(path, who):
+    """Your files from the website (dice-files.zip, next to dice.json) into your home folder.
+    Never outside it, never over a file that's already there (that one gets a " (2)"), never a link,
+    and no hidden files (nothing can sneak into your settings). Returns (copied, skipped, problem)."""
+    import stat
+    import zipfile
+    try:
+        pw = pwd.getpwnam(who)
+    except KeyError:
+        return 0, 0, 'there was nobody to copy them for'
+    home, uid, gid = os.path.realpath(pw.pw_dir), pw.pw_uid, pw.pw_gid
+    copied = skipped = 0
+    try:
+        with zipfile.ZipFile(path) as z:
+            members = z.infolist()
+            if len(members) > 60000:
+                return 0, len(members), 'it has too many files in it'
+            total = sum(m.file_size for m in members)
+            if total > shutil.disk_usage(home).free - 512 * 2 ** 20:
+                return 0, len(members), 'there isn\'t room for them'
+            for m in members:
+                name = m.filename.replace('\\', '/')
+                parts = [p for p in name.split('/') if p not in ('', '.')]
+                kind = (m.external_attr >> 16) & 0o170000
+                if m.is_dir() or not parts:
+                    continue
+                if name.startswith('/') or '..' in parts or ':' in parts[0] or any(p.startswith('.') for p in parts) or kind == stat.S_IFLNK:
+                    skipped += 1
+                    continue
+                # the folders on the way, made for you (and never through a link)
+                d, ok = home, True
+                for p in parts[:-1]:
+                    d = os.path.join(d, p)
+                    if os.path.islink(d) or (os.path.exists(d) and not os.path.isdir(d)):
+                        ok = False
+                        break
+                    if not os.path.isdir(d):
+                        os.mkdir(d, 0o755)
+                        os.chown(d, uid, gid)
+                if not ok:
+                    skipped += 1
+                    continue
+                dest = os.path.join(d, parts[-1])
+                base, ext = os.path.splitext(dest)
+                n = 2
+                while os.path.lexists(dest):
+                    dest = '%s (%d)%s' % (base, n, ext)
+                    n += 1
+                fd = os.open(dest, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, 'O_NOFOLLOW', 0), 0o644)
+                with z.open(m) as src, os.fdopen(fd, 'wb') as out:
+                    shutil.copyfileobj(src, out, 1 << 20)
+                os.chown(dest, uid, gid)
+                try:
+                    t = time.mktime(m.date_time + (0, 0, -1))
+                    os.utime(dest, (t, t))
+                except (OverflowError, ValueError, OSError):
+                    pass
+                copied += 1
+    except (OSError, zipfile.BadZipFile, RuntimeError) as e:
+        return copied, skipped, 'it couldn\'t be read (%s)' % e
+    return copied, skipped, None
+
+
+def apply(cfg, quiet=False, src=None):
+    """quiet: from Settings (it shows what happened itself), so no welcome next start.
+    src: where the dice.json is, so a dice-files.zip next to it can be found."""
+    done, problems = [], []
+    who = user()
+    settings = {k: cfg[k] for k in KEEP if k in cfg}
+    before = load(SETTINGS) if os.path.isfile(SETTINGS) else {}
+    before = before or {}
+
+    # the computer's name
+    host = str(cfg.get('computer') or '').strip().lower()
+    if host:
+        if re.fullmatch(r'[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?', host):
+            if sh(['hostnamectl', 'set-hostname', host])[0] != 0:
+                with open('/etc/hostname', 'w') as f:
+                    f.write(host + '\n')
+            hosts = open('/etc/hosts').read() if os.path.exists('/etc/hosts') else ''
+            hosts = re.sub(r'(?m)^127\.0\.1\.1\s+.*$', '127.0.1.1\t' + host, hosts) if '127.0.1.1' in hosts else hosts + '\n127.0.1.1\t' + host + '\n'
+            with open('/etc/hosts', 'w') as f:
+                f.write(hosts)
+            done.append('Named this computer ' + host)
+        else:
+            problems.append('The computer name "%s" has letters it can\'t use, so it wasn\'t changed.' % host)
+
+    # password
+    pw = cfg.get('password')
+    if pw and who:
+        code, out = sh(['chpasswd'], input='%s:%s\n' % (who, pw))
+        (done if code == 0 else problems).append('Set your password' if code == 0 else 'The password couldn\'t be set: ' + out)
+        if code == 0:
+            settings['password_set'] = True
+    # (Raspberry Pi Imager gives the password already scrambled, the way /etc/shadow keeps it)
+    pw_hash = str(cfg.get('password_hash') or '')
+    if pw_hash and who and not pw:
+        if re.fullmatch(r'\$[\w$./=-]+', pw_hash):
+            code, out = sh(['chpasswd', '-e'], input='%s:%s\n' % (who, pw_hash))
+            (done if code == 0 else problems).append('Set your password (the one from Raspberry Pi Imager; your user name is still %s)' % who if code == 0 else 'The password couldn\'t be set: ' + out)
+            if code == 0:
+                settings['password_set'] = True
+        else:
+            problems.append('The password from Raspberry Pi Imager wasn\'t one DiceOS could use, so it wasn\'t changed.')
+    pw_ok = ((pw or pw_hash) and settings.get('password_set')) or before.get('password_set')
+    keys = [str(k).strip() for k in (cfg.get('ssh_keys') or []) if re.match(r'(ssh-|ecdsa-|sk-)\S+ \S+', str(k).strip())]
+    if keys and who:
+        try:
+            pw_ent = pwd.getpwnam(who)
+            folder = os.path.join(pw_ent.pw_dir, '.ssh')
+            os.makedirs(folder, mode=0o700, exist_ok=True)
+            kpath = os.path.join(folder, "authorized_keys")
+            have = open(kpath).read().splitlines() if os.path.isfile(kpath) else []
+            with open(kpath, "a") as f:
+                for k in keys:
+                    if k not in have:
+                        f.write(k + '\n')
+            for x in (folder, kpath):
+                os.chown(x, pw_ent.pw_uid, pw_ent.pw_gid)
+            os.chmod(kpath, 0o600)
+            done.append('Added %d SSH key%s' % (len(keys), '' if len(keys) == 1 else 's'))
+        except (KeyError, OSError) as e:
+            problems.append('The SSH keys weren\'t added: %s' % e)
+
+    # Wi-Fi
+    wifi = cfg.get('wifi') or {}
+    country = str(wifi.get('country') or '').upper()
+    if re.fullmatch(r'[A-Z]{2}', country):
+        if shutil.which('raspi-config'):
+            sh(['raspi-config', 'nonint', 'do_wifi_country', country])
+        else:
+            sh(['iw', 'reg', 'set', country])
+    if wifi.get('ssid'):
+        sh(['rfkill', 'unblock', 'wifi'])
+        if wait_for_networkmanager():
+            sh(['nmcli', 'connection', 'delete', 'dice-wifi'])
+            cmd = ['nmcli', 'connection', 'add', 'type', 'wifi', 'ifname', wifi_device(), 'con-name', 'dice-wifi', 'ssid', str(wifi['ssid']), 'connection.autoconnect', 'yes']
+            if wifi.get('password'):
+                cmd += ['wifi-sec.key-mgmt', 'wpa-psk', 'wifi-sec.psk', str(wifi['password'])]
+            if wifi.get('hidden'):
+                cmd += ['802-11-wireless.hidden', 'yes']
+            code, out = sh(cmd)
+            if code == 0:
+                sh(['nmcli', 'connection', 'up', 'dice-wifi'], timeout=40)
+                done.append('Joined the Wi-Fi network ' + str(wifi['ssid']))
+            else:
+                problems.append('Wi-Fi wasn\'t set up: ' + out)
+        else:
+            problems.append('Wi-Fi wasn\'t set up because NetworkManager isn\'t running. You can join it in Settings.')
+
+    # time zone and keyboard
+    tz = str(cfg.get('timezone') or '')
+    if tz:
+        if os.path.exists('/usr/share/zoneinfo/' + tz) and '..' not in tz:
+            if sh(['timedatectl', 'set-timezone', tz])[0] != 0:
+                try:
+                    os.remove('/etc/localtime')
+                except OSError:
+                    pass
+                os.symlink('/usr/share/zoneinfo/' + tz, '/etc/localtime')
+                with open('/etc/timezone', 'w') as f:
+                    f.write(tz + '\n')
+            done.append('Set the time zone to ' + tz)
+        else:
+            problems.append('Didn\'t recognise the time zone ' + tz)
+    kb = str(cfg.get('keyboard') or '')
+    if re.fullmatch(r'[a-z]{2,3}(\([\w-]+\))?', kb):
+        layout, variant = (kb.split('(') + [''])[:2]
+        with open('/etc/default/keyboard', 'w') as f:
+            f.write('XKBMODEL="pc105"\nXKBLAYOUT="%s"\nXKBVARIANT="%s"\nXKBOPTIONS=""\nBACKSPACE="guess"\n' % (layout, variant.rstrip(')')))
+        done.append('Set the keyboard to ' + kb)
+
+    # SSH: only with a password set, or anyone could get in with the default one
+    if 'ssh' in cfg:
+        if cfg['ssh'] and pw_ok:
+            sh(['systemctl', 'enable', '--now', 'ssh'])
+            done.append('Turned on SSH')
+        elif cfg['ssh']:
+            problems.append('SSH stayed off because no password was set. Set one first.')
+        else:
+            sh(['systemctl', 'disable', '--now', 'ssh'])
+
+    # automatic updates
+    if 'updates' in cfg:
+        sh(['systemctl', 'enable' if cfg['updates'] else 'disable', '--now', 'dice-update.timer'])
+        done.append('Turned automatic updates ' + ('on' if cfg['updates'] else 'off'))
+
+    # your files and folders, from dice-files.zip next to dice.json
+    zipname = os.path.basename(str(cfg.get('files') or ''))
+    if zipname and src and who:
+        zpath = os.path.join(os.path.dirname(src), zipname)
+        if not zipname.lower().endswith('.zip') or not os.path.isfile(zpath):
+            problems.append('Your files weren\'t copied: %s wasn\'t next to dice.json.' % zipname)
+        else:
+            n, skipped, why = copy_files(zpath, who)
+            if why:
+                problems.append('Your files weren\'t all copied: ' + why + '.')
+            if n:
+                done.append('Copied %d of your files into your home folder' % n + (' (%d left out)' % skipped if skipped else ''))
+
+    # apps from Flathub: picked on the website, installed in the background once it's online
+    apps = [a for a in (cfg.get('apps') or []) if isinstance(a, str) and re.fullmatch(APP_ID, a)][:40]
+    if apps:
+        done.append('Getting %d app%s ready to install once it\'s online' % (len(apps), '' if len(apps) == 1 else 's'))
+
+    if not quiet:
+        settings['welcome'] = {'name': cfg.get('name') or '', 'done': done, 'problems': problems, 'at': int(time.time())}
+    save_settings(settings)
+    if apps:
+        # diced installs them (it keeps running; this start-up service stops when it's done, and anything
+        # started from here used to stop with it, so the apps never came)
+        try:
+            want_apps(apps)
+        except OSError as e:
+            log('could not keep the list of apps to install: %s' % e)
+
+    # the Terminal apps, in the background once the internet is up
+    suite = [a for a in (cfg.get('suite') or []) if re.fullmatch(r'[a-z]{2,10}', str(a))]
+    if suite and who:
+        background(['/opt/dice/bin/dice-suite'] + suite, '/var/log/dice-suite.log', 'dice-suite-install')
+    return done, problems
+
+
+WANTED = '/var/lib/dice/apps-wanted.json'
+
+
+def want_apps(ids, path=WANTED):
+    """Add apps to the list diced installs from Flathub (it picks the list up within a minute)."""
+    try:
+        with open(path) as f:
+            have = [a for a in json.load(f) if isinstance(a, str)]
+    except (OSError, ValueError):
+        have = []
+    out = have + [a for a in ids if re.fullmatch(APP_ID, a) and a not in have]
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path + '.tmp', 'w') as f:
+        json.dump(out[:40], f)
+    os.replace(path + '.tmp', path)
+    return out
+
+
+def background(args, logfile, unit):
+    """Run something that outlives this start-up service: as a service of its own when systemd is
+    here (a oneshot service's leftovers are stopped with it), else just in the background."""
+    if shutil.which('systemd-run') and os.path.isdir('/run/systemd/system'):
+        code, out = sh(['systemd-run', '--no-block', '--collect', '--quiet', '--unit=%s-%d' % (unit, int(time.time())),
+                        '-p', 'StandardOutput=append:' + logfile, '-p', 'StandardError=append:' + logfile] + args, timeout=30)
+        if code == 0:
+            return True
+        log('systemd-run said: %s' % out[-200:])
+    try:
+        subprocess.Popen(args, stdout=open(logfile, 'a'), stderr=subprocess.STDOUT, start_new_session=True)
+        return True
+    except OSError as e:
+        log('could not start %s: %s' % (args[0], e))
+        return False
+
+
+def bootfs():
+    for d in ('/boot/firmware', '/boot'):
+        if os.path.isfile(os.path.join(d, 'config.txt')) or os.path.isfile(os.path.join(d, 'cmdline.txt')):
+            return d
+    return None
+
+
+def imager_settings(folder):
+    """Raspberry Pi Imager's "OS customisation" (or cloud-init files written by hand): user-data
+    and network-config on the bootfs drive, as dice.json settings. DiceOS switches cloud-init
+    itself off (on the first start it printed a screenful of errors), so it reads them here.
+    Gives (settings, the files they came from)."""
+    try:
+        import yaml
+    except ImportError:
+        return {}, []
+    cfg, used = {}, []
+
+    def read_yaml(name):
+        p = os.path.join(folder, name)
+        if not os.path.isfile(p):
+            return None, p
+        try:
+            with open(p, encoding='utf-8-sig') as f:
+                data = yaml.safe_load(f)
+        except (OSError, ValueError, yaml.YAMLError) as e:
+            log('could not read %s: %s' % (p, e))
+            return None, p
+        return (data if isinstance(data, dict) else None), p
+
+    ud, p = read_yaml('user-data')
+    if ud:
+        if isinstance(ud.get('hostname'), str):
+            cfg['computer'] = ud['hostname']
+        if isinstance(ud.get('timezone'), str):
+            cfg['timezone'] = ud['timezone']
+        kb = ud.get('keyboard')
+        if isinstance(kb, dict) and kb.get('layout'):
+            cfg['keyboard'] = str(kb['layout']) + ('(%s)' % kb['variant'] if kb.get('variant') else '')
+        for u in ud.get('users') or []:
+            if not isinstance(u, dict):
+                continue
+            if u.get('plain_text_passwd'):
+                cfg['password'] = str(u['plain_text_passwd'])
+            elif u.get('passwd') or u.get('hashed_passwd'):
+                cfg['password_hash'] = str(u.get('passwd') or u.get('hashed_passwd'))
+            if isinstance(u.get('ssh_authorized_keys'), list):
+                cfg['ssh_keys'] = u['ssh_authorized_keys']
+            break
+        if ud.get('enable_ssh') is True or (ud.get('ssh_pwauth') is True and ('password' in cfg or 'password_hash' in cfg)):
+            cfg['ssh'] = True
+        if cfg:
+            used.append(p)
+    nc, p = read_yaml('network-config')
+    if nc:
+        net = nc.get('network') if isinstance(nc.get('network'), dict) else nc
+        wifis = net.get('wifis') if isinstance(net.get('wifis'), dict) else {}
+        for name, w in wifis.items():
+            if not isinstance(w, dict) or not isinstance(w.get('access-points'), dict) or not w['access-points']:
+                continue
+            ssid, ap = next(iter(w['access-points'].items()))
+            ap = ap if isinstance(ap, dict) else {}
+            wifi = {'ssid': str(ssid)}
+            if ap.get('password'):
+                wifi['password'] = str(ap['password'])
+            if ap.get('hidden'):
+                wifi['hidden'] = True
+            if w.get('regulatory-domain'):
+                wifi['country'] = str(w['regulatory-domain'])
+            cfg['wifi'] = wifi
+            used.append(p)
+            break
+    return cfg, used
+
+
+def scrub_imager(paths):
+    """Imager's files held passwords: once used, only a note is left in them."""
+    for p in paths:
+        try:
+            with open(p, 'w') as f:
+                f.write(('#cloud-config\n' if p.endswith('user-data') else '') +
+                        '# DiceOS used these settings on %s, then wiped them out of here (they held passwords).\n' % time.strftime('%Y-%m-%d %H:%M'))
+        except OSError as e:
+            log('could not tidy up %s: %s' % (p, e))
+
+
+def scrub(path, cfg, mnt):
+    """Wipe the passwords out of the file and rename it, so it only applies once."""
+    # dice-files.zip has been copied: off the Pi's small bootfs drive, or renamed on a USB stick
+    zipname = os.path.basename(str(cfg.get('files') or ''))
+    zpath = os.path.join(os.path.dirname(path), zipname) if zipname.lower().endswith('.zip') else ''
+    if zpath and os.path.isfile(zpath):
+        try:
+            if mnt:
+                os.replace(zpath, os.path.join(os.path.dirname(path), 'dice-files-copied.zip'))
+            else:
+                os.remove(zpath)
+        except OSError as e:
+            log('could not tidy up %s: %s' % (zpath, e))
+    clean = dict(cfg)
+    clean.pop('password', None)
+    if isinstance(clean.get('wifi'), dict):
+        clean['wifi'] = {k: v for k, v in clean['wifi'].items() if k != 'password'}
+    clean['applied'] = time.strftime('%Y-%m-%d %H:%M')
+    # remembered too, in case the stick can't be written to (so it isn't applied again every start-up)
+    try:
+        os.makedirs(os.path.dirname(APPLIED), exist_ok=True)
+        with open(APPLIED, 'a') as f:
+            f.write(fingerprint(path) + '\n')
+    except OSError:
+        pass
+    try:
+        with open(os.path.join(os.path.dirname(path), 'dice-applied.json'), 'w') as f:
+            json.dump(clean, f, indent=2)
+        with open(path, 'w') as f:  # overwrite before removing
+            f.write('{}')
+        os.remove(path)
+    except OSError as e:
+        log('could not tidy up %s: %s' % (path, e))
+    if mnt:
+        sh(['umount', mnt])
+
+
+def start_desktop(who):
+    """Starts the desktop on the screen (tty1). A login prompt waiting for the same screen made
+    systemd refuse to ("the transaction is destructive"), and the screen stayed black, so that
+    goes first, and a refusal is tried again and written down instead of ignored."""
+    unit = 'dice-session@%s.service' % who
+    for attempt in range(3):
+        sh(['systemctl', '--no-block', 'stop', 'getty@tty1.service', 'userconfig.service'], timeout=20)
+        code, out = sh(['systemctl', '--no-block', 'start', unit], timeout=30)
+        if code == 0:
+            log('started the desktop for ' + who)
+            # its screen is the one shown, whatever switched screens while starting up (once, at
+            # start-up: not every time the desktop restarts, so Ctrl+Alt+F2 stays usable)
+            sh(['chvt', '1'], timeout=5)
+            return True
+        log('the desktop didn\'t start (try %d): %s' % (attempt + 1, out))
+        time.sleep(3)
+    return False
+
+
+def main():
+    if os.geteuid() != 0:
+        sys.exit('dice-boot needs to run as root (it runs by itself at start-up).')
+    # (started by apply(), in the background: the apps picked on the website)
+    if '--install-apps' in sys.argv:
+        install_apps(sys.argv[sys.argv.index('--install-apps') + 1:])
+        return
+    # `dice-boot --apply file.json`: use a dice.json now, from anywhere (it isn't changed)
+    if '--apply' in sys.argv:
+        i = sys.argv.index('--apply')
+        cfg = load(sys.argv[i + 1]) if i + 1 < len(sys.argv) else None
+        if cfg is None:
+            sys.exit('Give it a dice.json: dice-boot --apply /path/to/dice.json')
+        done, problems = apply(cfg, src=os.path.abspath(sys.argv[i + 1]))
+        print(json.dumps({'done': done, 'problems': problems}, indent=2))
+        return
+    path, mnt = find()
+    if path and fingerprint(path) in read(APPLIED).split():
+        log('this dice.json was already used')
+        if mnt:
+            sh(['umount', mnt])
+        path = None
+    folder = bootfs()
+    imager, imager_files = imager_settings(folder) if folder else ({}, [])
+    cfg = load(path) if path else None
+    if path and cfg is None and mnt:
+        sh(['umount', mnt])
+    if cfg is not None or imager:
+        show('Setting things up the way your dice.json says...' if cfg is not None else 'Setting things up the way Raspberry Pi Imager says...')
+        both = dict(imager)
+        both.update(cfg or {})  # dice.json has the last word
+        done, problems = apply(both, src=path if cfg is not None else None)
+        for d in done:
+            log('done: ' + d)
+        for p in problems:
+            log('problem: ' + p)
+        if cfg is not None:
+            scrub(path, cfg, mnt)
+        scrub_imager(imager_files)
+    who = user()
+    if who and '--no-session' not in sys.argv:
+        show('Starting DiceOS...')
+        start_desktop(who)
+        # this start went fine: if one went wrong before, dice-rescue counts afresh next time
+        try:
+            os.remove('/var/lib/dice/rescue-tries')
+        except OSError:
+            pass
+
+
+if __name__ == '__main__':
+    main()

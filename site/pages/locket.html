@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>locket - a password manager that's easy to use</title>
+<meta name="description" content="locket keeps all your passwords locked with one master password: copy them with one click, sort them by email, fill them in on websites with locket in Chrome, make strong ones, see 2-step codes, check for weak, reused and leaked passwords, and unlock with Touch ID.">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  /* locket: the site's plain white (or black at night) with locket's own colour and
+     typeface, and the picture of locket in the colours it really has. */
+  .page { --c: #ef6a1f; --display: "Space Grotesk", system-ui, sans-serif; }
+  .screen { --bg: #161618; --panel: #222226; --ink: #ececee; --muted: #a3a2a9; --line: #36363c; --accent: #ef6a1f; --accent-ink: #ff9a5a; --dark: #0f0f11; --dark-ink: #ececee; --soft: #1d1d20; }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="ahero wrap">
+    <div>
+      <h1>locket</h1>
+      <p class="tagline">One password to remember.</p>
+      <p class="lede">locket keeps all your passwords locked up with one <b>master password</b> (or Touch ID), and makes them easy to use: copy one with a click, make strong new ones, see 2-step codes, and find out which ones are weak, used twice, or leaked. <b>Accounts</b> sorts them by the email you signed up with, and <b>locket in Chrome</b> fills them in on websites and offers to save new ones when you sign in or sign up. Bastion the armadillo walks about the desert while it's unlocked, and curls up into a ball when it locks.</p>
+      <p class="ahero-go"><a class="btn" href="#get">Get locket</a><span>Free. Version {{locket_version}}.</span></p>
+    </div>
+    <div class="stage" id="stage" role="img" aria-label="Bastion the armadillo" style="--c:#ef6a1f"><canvas class="stage-bg"></canvas><canvas class="stage-who"></canvas></div>
+  </header>
+
+  <section class="wrap demo" aria-label="What locket looks like">
+    <div class="window"><div class="wbar" aria-hidden="true"><i></i><i></i><i></i><span>locket</span></div><div class="screen"><style>
+  .lk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 290px); gap: 24px; align-items: start; width: min(700px, 100%); }
+  .lk h4 { margin: 0 0 8px; font: 700 .8rem var(--read); color: var(--muted); display: flex; align-items: center; gap: 8px; }
+  .lk h4 i { width: 22px; height: 22px; border-radius: 7px; background: #ffae1a; display: grid; place-items: center; color: #1a1206; font: 700 .7rem var(--read); font-style: normal; }
+  .lk .row { display: grid; grid-template-columns: 34px 1fr auto; gap: 0 12px; align-items: center; padding: 9px 10px; border-radius: 12px; }
+  .lk .row.on { background: rgba(239,106,31,.16); }
+  .lk .row > i { grid-row: span 2; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; color: #fff; font: 700 .9rem var(--read); font-style: normal; }
+  .lk .row b { font-weight: 650; }
+  .lk .row small { grid-column: 2; color: var(--muted); }
+  .lk .row em { grid-row: span 2; font: 700 .7rem var(--read); font-style: normal; color: #ef6a1f; background: rgba(239,106,31,.16); border-radius: 6px; padding: 1px 6px; }
+  .lk .pw { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; font-family: var(--mono); font-size: .92rem; }
+  .lk .pw button { font: 650 .8rem var(--read); border: 1px solid var(--line); background: #2b2b30; color: var(--ink); border-radius: 8px; padding: 4px 10px; }
+  .lk .m { display: flex; gap: 3px; align-items: center; margin-top: 10px; }
+  .lk .m span { width: 18px; height: 8px; }
+  .lk .m b { margin-left: 8px; font: 650 .85rem var(--read); }
+  .lk .pop { background: #ffffff; color: #1d1d20; border-radius: 16px; padding: 14px 16px 16px; box-shadow: 0 18px 40px -16px rgba(0,0,0,.7); font-size: .95rem; }
+  .lk .pop .from { display: flex; align-items: center; gap: 8px; font: 700 .78rem var(--read); color: #6b6b72; margin-bottom: 8px; }
+  .lk .pop .from i { width: 18px; height: 18px; border-radius: 5px; background: #ef6a1f; }
+  .lk .pop b { display: block; font-size: 1.02rem; margin-bottom: 2px; }
+  .lk .pop small { color: #6b6b72; }
+  .lk .pop div { display: flex; gap: 8px; margin-top: 12px; }
+  .lk .pop button { font: 700 .85rem var(--read); border-radius: 9px; padding: 8px 14px; border: 0; background: #ececef; color: #1d1d20; }
+  .lk .pop button.go { background: #ef6a1f; color: #fff; }
+  .lk .site { margin-top: 10px; font: .8rem var(--read); color: var(--muted); text-align: center; }
+  @media (max-width: 700px) { .lk { grid-template-columns: 1fr; } }
+</style>
+<div class="mock lk">
+  <div>
+    <h4><i>D</i>dpatel7-dev, used by 2 logins</h4>
+    <div class="row on"><i style="background:#2f9e6b">G</i><b>GitHub</b><span></span><small>dpatel7-dev</small></div>
+    <div class="row"><i style="background:#e0a020">D</i><b>Discord</b><em>reused</em><small>dpatel7-dev</small></div>
+    <div class="pw"><span>R7#qv2!LmZp9@xWc4tY8</span><button type="button">Copy</button></div>
+    <div class="m"><span style="background:#ffd23f"></span><span style="background:#ffae1a"></span><span style="background:#ff8a1f"></span><span style="background:#f2541b"></span><span style="background:#e10500"></span><b>Very strong</b></div>
+  </div>
+  <div>
+    <div class="pop"><p class="from"><i></i>locket</p><b>Save this password in locket?</b><small>github.com, dpatel7-dev</small><div><button type="button" class="go">Save</button><button type="button">Not now</button></div></div>
+    <p class="site">locket in Chrome, after you sign in</p>
+  </div>
+</div></div></div>
+  </section>
+
+  <section class="wrap" id="get" aria-labelledby="get-title">
+    <div class="gethead"><h2 id="get-title">Get locket</h2><div class="os" role="group" aria-label="Your computer"><button type="button" data-os="sh" aria-pressed="true">Mac or Linux</button><button type="button" data-os="ps1" aria-pressed="false">Windows</button></div></div>
+    <div class="getbox">
+    <ol class="steps3">
+      <li><b>Open <span class="where">Terminal</span></b><p>Not sure how? <a href="/start">The picture guide shows you.</a></p></li>
+      <li><b>Copy the line below, paste it in, press Enter</b><p>Press Copy, then click in <span class="where">Terminal</span> and paste.</p></li>
+      <li><b>Type <code>locket</code> and press Enter</b><p>Already have pca? Pick locket there instead.</p></li>
+    </ol>
+    <div class="cmd"><code id="cmd">curl -fsSL {{origin}}/locket/install.sh | sh</code><button type="button" id="copy">Copy</button></div>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="use-title">
+    <h2 id="use-title">Using it</h2>
+    <dl class="uses">
+      <dt><code>locket</code></dt><dd>open locket and make your vault (your master password: long, used nowhere else, written down somewhere safe at home)</dd>
+      <dt><code>Bring passwords in</code></dt><dd>step by step for Chrome, Safari, Firefox, Bitwarden, 1Password and LastPass</dd>
+      <dt><code>Copy</code></dt><dd>a username or password with one click. Copied passwords clear themselves after 30 seconds</dd>
+      <dt><code>Accounts</code></dt><dd>your logins sorted by the email (or username) you signed up with, so you can see everything one email is used for</dd>
+      <dt><code>locket in Chrome</code></dt><dd>once: follow the six steps on that page. Then Chrome fills in your passwords, suggests strong ones when you sign up, and asks to save new ones when you sign in</dd>
+      <dt><code>Make one for me</code></dt><dd>a strong new password: random characters, or words that are easy to type</dd>
+      <dt><code>Check-up</code></dt><dd>leaked, used more than once, or easy to guess</dd>
+      <dt><code>locket on</code></dt><dd>once: an armadillo in the menu bar and ⌃⌥L for a side panel, for quick copying</dd>
+      <dt><code>locket get github</code></dt><dd>copy a password from Terminal</dd>
+      <dt><code>locket make</code></dt><dd>a strong password, from Terminal</dd>
+    </dl>
+  </section>
+
+  <section class="wrap" aria-labelledby="safe-title">
+    <h2 id="safe-title">How your passwords are kept safe</h2>
+    <ul class="rules">
+      <li>Your master password goes through <b>scrypt</b> (slow on purpose, so guessing takes a very long time), which unlocks a random key that locks your passwords with <b>AES-256-GCM</b>. Your master password is never saved anywhere.</li>
+      <li><b>If you forget your master password, nobody can get your passwords back</b>, not even locket. Write it down and keep it somewhere safe.</li>
+      <li>Touch ID is Apple's own check, so a photo or a video can't fool it. (Mac only.)</li>
+      <li>The leak check (Have I Been Pwned) never sends your passwords: only the first 5 characters of each one's fingerprint leave your computer.</li>
+      <li><b>locket in Chrome</b> only talks to locket on your own computer, after you pair it with a 6-digit code. It only fills in on secure (https) websites, and only on the website a password was saved for, so a look-alike website gets nothing.</li>
+      <li>Copied passwords are marked secret, so clipboard keepers like magpie skip them.</li>
+      <li>Your vault stays on your computer, in <code>~/.locket</code>. Works on Mac, Windows and Linux.</li>
+    </ul>
+  </section>
+
+  {{neighbours}}
+  <footer class="wrap foot"><a href="https://github.com/dpatel7-dev/locket">locket's source code</a><a href="/new">What's new in every app</a></footer>
+</main>
+<script>
+{{art}}
+drawStage(document.getElementById('stage'), 'locket');
+setupGet('locket');
+</script>
+</body>
+</html>

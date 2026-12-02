@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>medic - a checkup for your Mac</title>
+<meta name="description" content="medic tells you why your Mac is slow, hot or running out of battery, in plain words, with safe fixes. No administrator needed.">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  /* medic: the site's plain white (or black at night) with medic's own colour and
+     typeface, and the picture of medic in the colours it really has. */
+  .page { --c: #f6a6b8; --display: "Lexend", system-ui, sans-serif; }
+  .screen { --bg: #f7fbfa; --panel: #ffffff; --ink: #1a2120; --muted: #5b6967; --line: #dde8e6; --accent: #e0607f; --accent-ink: #b33f5d; --dark: #10201f; --dark-ink: #e9f3f1; --soft: #edf6f4; }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="ahero wrap">
+    <div>
+      <h1>medic</h1>
+      <p class="tagline">Why is my Mac so slow?</p>
+      <p class="lede">medic looks at your Mac the way Activity Monitor does, then tells you what it means in plain words: <b>the biggest problem first</b>, and a button for the fix when there's a safe one. Memory, heat, battery, disk, Wi-Fi, what starts by itself. Lotl the axolotl does the checking; axolotls are famous for healing themselves.</p>
+      <p class="ahero-go"><a class="btn" href="#get">Get medic</a><span>Free. Version {{medic_version}}.</span></p>
+    </div>
+    <div class="stage" id="stage" role="img" aria-label="Lotl the axolotl" style="--c:#f6a6b8"><canvas class="stage-bg"></canvas><canvas class="stage-who"></canvas></div>
+  </header>
+
+  <section class="wrap demo" aria-label="What medic looks like">
+    <div class="window"><div class="wbar" aria-hidden="true"><i></i><i></i><i></i><span>medic</span></div><div class="screen"><style>
+  .md .v { font: 650 1.35rem/1.3 var(--display); margin: 0 0 14px; max-width: 30em; }
+  .md .f { display: grid; grid-template-columns: 4px 1fr; gap: 0 14px; padding: 12px 14px 12px 0; border: 1px solid var(--line); border-radius: 12px; margin-top: 8px; }
+  .md .f::before { content: ""; border-radius: 0 4px 4px 0; background: var(--c); }
+  .md .f b { display: block; }
+  .md .f p { margin: 2px 0 0; color: var(--muted); font-size: .95rem; }
+  .md .f button { margin-top: 8px; font: 700 .85rem var(--sans); border: 0; border-radius: 8px; padding: 7px 12px; background: var(--ink); color: var(--bg); }
+</style>
+<div class="mock md">
+  <p class="v">2 things need attention. The biggest: your Mac is short on memory. After that: it's been 15 days since your Mac restarted.</p>
+  <div class="f" style="--c:#d9465a"><div><b>Your Mac is short on memory</b><p>It has 8 GB and needs more right now, so it's using the disk as extra memory (4.9 GB). That's the most common reason a Mac feels slow. Using the most: Google Chrome 3.4 GB.</p><button type="button">Quit Google Chrome</button></div></div>
+  <div class="f" style="--c:#c98418"><div><b>The battery holds 86% of what it did when new</b><p>That's normal wear. Keeping it between 20% and 80% most of the time helps it last.</p></div></div>
+</div></div></div>
+  </section>
+
+  <section class="wrap" id="get" aria-labelledby="get-title">
+    <div class="gethead"><h2 id="get-title">Get medic</h2><div class="os" role="group" aria-label="Your computer"><button type="button" data-os="sh" aria-pressed="true">Mac or Linux</button><button type="button" data-os="ps1" aria-pressed="false">Windows</button></div></div>
+    <div class="getbox">
+    <ol class="steps3">
+      <li><b>Open <span class="where">Terminal</span></b><p>Not sure how? <a href="/start">The picture guide shows you.</a></p></li>
+      <li><b>Copy the line below, paste it in, press Enter</b><p>Press Copy, then click in <span class="where">Terminal</span> and paste.</p></li>
+      <li><b>Type <code>medic</code> and press Enter</b><p>Already have pca? Pick medic there instead.</p></li>
+    </ol>
+    <div class="cmd"><code id="cmd">curl -fsSL {{origin}}/medic/install.sh | sh</code><button type="button" id="copy">Copy</button></div>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="use-title">
+    <h2 id="use-title">Using it</h2>
+    <dl class="uses">
+      <dt><code>medic</code></dt><dd>a quick checkup; type a number to do one of the fixes</dd>
+      <dt><code>medic check</code></dt><dd>the full checkup: Apple's battery figures, Wi-Fi, how fast the internet answers</dd>
+      <dt><code>medic app</code></dt><dd>the window: everything at once, with fix buttons and a pond at the bottom (or open medic from Spotlight)</dd>
+      <dt><code>medic battery</code></dt><dd>health, charge cycles, temperature</dd>
+      <dt><code>medic hogs</code></dt><dd>what's using the most power and memory</dd>
+      <dt><code>medic startup</code></dt><dd>what starts by itself; <code>medic startup off 2</code> turns one off</dd>
+      <dt><code>medic diary on</code></dt><dd>a note every 5 minutes, then <code>medic diary</code> shows what drains the battery</dd>
+    </dl>
+  </section>
+
+  <section class="wrap" aria-labelledby="safe-title">
+    <h2 id="safe-title">Safe fixes only</h2>
+    <ul class="rules">
+      <li>medic <b>only reads</b>, unless you press a button.</li>
+      <li>Quitting an app is like choosing Quit yourself: <b>it asks you to save first</b>. medic never quits parts of macOS.</li>
+      <li>It only turns off <b>your own</b> startup helpers, and puts them aside instead of deleting them, so they come back with one click.</li>
+      <li>No administrator needed, and it never changes a Mac's settings, so it's fine on a school Mac.</li>
+      <li>Nothing leaves your computer. Mac only.</li>
+    </ul>
+  </section>
+
+  {{neighbours}}
+  <footer class="wrap foot"><a href="https://github.com/dpatel7-dev/medic">medic's source code</a><a href="/new">What's new in every app</a></footer>
+</main>
+<script>
+{{art}}
+drawStage(document.getElementById('stage'), 'medic');
+setupGet('medic');
+</script>
+</body>
+</html>

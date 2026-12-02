@@ -1,0 +1,17 @@
+{
+  "name": "project-cli-access",
+  "version": "1.14.0",
+  "description": "One command for every project: gossip, Tree of Thought, pigeon, tidy, den, scout, roomy, hey, morph, shoo, magpie, medic, flash, hum, usual, locket, dicelink and tinted.",
+  "bin": {
+    "pca": "bin/pca.js"
+  },
+  "scripts": {
+    "test": "node --test",
+    "start": "node bin/pca.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "repository": "github:dpatel7-dev/Project-CLI-Access"
+}

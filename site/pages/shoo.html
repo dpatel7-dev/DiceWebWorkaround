@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>shoo - block ads, YouTube included, no administrator needed</title>
+<meta name="description" content="shoo blocks Google's full-page ads, banners, pop-ups, trackers and the ads on YouTube, with no administrator needed. An app, not a browser extension.">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  /* shoo: the site's plain white (or black at night) with shoo's own colour and
+     typeface, and the picture of shoo in the colours it really has. */
+  .page { --c: #d9a877; --display: "Nunito", system-ui, sans-serif; }
+  .screen { --bg: #fbfaf7; --panel: #ffffff; --ink: #221b16; --muted: #6f655c; --line: #e8e1d8; --accent: #d9a877; --accent-ink: #8a5530; --dark: #1d1712; --dark-ink: #f3ece4; --soft: #f3eee6; }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="ahero wrap">
+    <div>
+      <h1>shoo</h1>
+      <p class="tagline">Ads, shooed away. No admin needed.</p>
+      <p class="lede">Google's full-page ads that cover the page, the banners, the pop-ups, the trackers that follow you around, <b>and the ads on YouTube</b>. shoo blocks them in Chrome, Edge or Brave, with <b>no administrator needed</b>, and in every app and Safari too once an administrator approves it. It's an app, not an extension, and Bramble the hedgehog keeps watch from a little hedgerow.</p>
+      <p class="ahero-go"><a class="btn" href="#get">Get shoo</a><span>Free. Version {{shoo_version}}.</span></p>
+    </div>
+    <div class="stage" id="stage" role="img" aria-label="Bramble the hedgehog" style="--c:#d9a877"><canvas class="stage-bg"></canvas><canvas class="stage-who"></canvas></div>
+  </header>
+
+  <section class="wrap demo" aria-label="What shoo looks like">
+    <div class="window"><div class="wbar" aria-hidden="true"><i></i><i></i><i></i><span>shoo</span></div><div class="screen"><style>
+  .shoo-mock { display: grid; gap: 12px; }
+  .shoo-mock .today { font-size: 1.08rem; line-height: 1.45; margin: 0; }
+  .shoo-mock .today b:first-child { color: #c2413b; }
+  .shoo-mock .today b + b, .shoo-mock .today b:last-of-type { color: #3d8a52; }
+  .shoo-mock .parts { border-top: 1px solid var(--line); }
+  .shoo-mock .part { display: grid; grid-template-columns: 10px 1fr auto; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .shoo-mock .part i { width: 10px; height: 10px; border-radius: 3px; }
+  .shoo-mock .part small { display: block; color: var(--muted); }
+  .shoo-mock .part em { font-style: normal; font-weight: 700; color: #2f8f55; }
+  .cmd code { background: none; border: 0; }
+</style>
+<div class="mock shoo-mock">
+  <p class="today">Today Bramble kept <b>23</b> ads out of YouTube, and stopped <b>412</b> ads and trackers on websites.</p>
+  <div class="parts">
+    <div class="part"><i style="background:#3d8a52"></i><span><b>Websites</b><small>Ads, Google's full-page ads, pop-ups, trackers</small></span><em>On</em></div>
+    <div class="part"><i style="background:#c2413b"></i><span><b>YouTube</b><small>Video ads, and the ads in the feed, search and Shorts</small></span><em>On</em></div>
+    <div class="part"><i style="background:#6b4630"></i><span><b>Chrome with shoo</b><small>Keep it in your Dock: it opens Chrome with ad blocking</small></span><em>On</em></div>
+  </div>
+</div></div></div>
+  </section>
+
+  <section class="wrap" id="get" aria-labelledby="get-title">
+    <div class="gethead"><h2 id="get-title">Get shoo</h2><div class="os" role="group" aria-label="Your computer"><button type="button" data-os="sh" aria-pressed="true">Mac or Linux</button><button type="button" data-os="ps1" aria-pressed="false">Windows</button></div></div>
+    <div class="getbox">
+    <ol class="steps3">
+      <li><b>Open <span class="where">Terminal</span></b><p>Not sure how? <a href="/start">The picture guide shows you.</a></p></li>
+      <li><b>Copy the line below, paste it in, press Enter</b><p>Press Copy, then click in <span class="where">Terminal</span> and paste.</p></li>
+      <li><b>Type <code>shoo</code> and press Enter</b><p>Already have pca? Pick shoo there instead.</p></li>
+    </ol>
+    <div class="cmd"><code id="cmd">curl -fsSL {{origin}}/shoo/install.sh | sh</code><button type="button" id="copy">Copy</button></div>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="use-title">
+    <h2 id="use-title">Using it</h2>
+    <dl class="uses">
+      <dt><code>shoo</code></dt><dd>opens shoo's window (the first time, it sets itself up). The shoo app in Applications does the same</dd>
+      <dt><code>shoo chrome</code></dt><dd>opens Chrome with shoo (the Chrome with shoo app does too)</dd>
+      <dt><code>shoo off</code></dt><dd>turns it off</dd>
+      <dt><code>shoo allow example.com</code></dt><dd>lets a site through if blocking it broke something</dd>
+      <dt><code>shoo status</code></dt><dd>what shoo is doing</dd>
+      <dt><code>shoo list</code></dt><dd>gets the newest list of ad addresses</dd>
+      <dt><code>shoo update</code></dt><dd>gets the newest shoo</dd>
+    </dl>
+  </section>
+
+  <section class="wrap" aria-labelledby="safe-title">
+    <h2 id="safe-title">Safe by design</h2>
+    <ul class="rules">
+      <li><b>No administrator needed</b> for Chrome, Edge or Brave. macOS may ask for your own password once. Every app and Safari needs an administrator to approve it.</li>
+      <li>On a Mac a school manages, it <b>never touches the Mac's settings</b>: it works only inside your browser, and the school's filters and rules stay as they are.</li>
+      <li>If shoo stops, your browser just goes straight to every site, so nothing breaks.</li>
+      <li>Its certificate works for YouTube only and never leaves your Mac. <code>shoo uninstall</code> removes everything.</li>
+      <li>Mac only for now. No ad blocker catches every single ad: YouTube changes often, so update shoo now and then.</li>
+    </ul>
+  </section>
+
+  {{neighbours}}
+  <footer class="wrap foot"><a href="https://github.com/dpatel7-dev/shoo">shoo's source code</a><a href="/new">What's new in every app</a></footer>
+</main>
+<script>
+{{art}}
+drawStage(document.getElementById('stage'), 'shoo');
+setupGet('shoo');
+</script>
+</body>
+</html>

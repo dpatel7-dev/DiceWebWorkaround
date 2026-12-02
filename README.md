@@ -1,21 +1,22 @@
 # DiceWebWorkaround
 
-A second home for DiceWeb. It's the same DiceWeb as the one on the main website
-(djp7.pythonanywhere.com/diceweb), on a website of its own, for two things:
+A second copy of the whole website: the front page, the DiceOS page, DiceWeb, every app's page, the
+installers and DiceLink's mailbox. It's the same as djp7.pythonanywhere.com, on a second
+PythonAnywhere account, for two things:
 
 - **When the main website isn't loading.** Open this one instead and carry on.
-- **Trying something out.** Put a new DiceWeb here first, use it for a while, and only then put it on
-  the main website.
-
-DiceWeb runs in your browser, so everything on the screen works here: the desktop, DiceTV, the apps,
-the games, SereneTab, Terminal. The few things that need a website behind them (Dice Cloud, DiceLink,
-Dice Drop, gossip) still use the main website, because that's where your things are kept.
+- **Trying something out.** Put a new DiceWeb (or a new version of the website) here first, use it for
+  a while, and only then put it on the main website.
 
 ```
-/            DiceWeb
-/healthz     "ok" when it's up
-/version     which DiceWeb this is
+/            the front page, as on the main website
+/dice        the DiceOS page
+/diceweb/    DiceWeb
+/backup      which copy this is, as JSON
 ```
+
+Things the website keeps for you (Dice Cloud, DiceLink, chats in gossip and pigeon) are kept on this
+account, apart from the main website's.
 
 It's Python's own library and nothing else.
 
@@ -41,23 +42,24 @@ You do this once. Every step is in a web page, no Terminal on your own computer 
    and click **Save**.
 5. **Turn on HTTPS.** On the Web tab, find **Force HTTPS** and turn it on.
 6. **Start it.** Click the big green **Reload** button at the top of the Web tab.
-7. **Check it.** Open `https://YOURNAME.pythonanywhere.com`. DiceWeb starts. (And
-   `https://YOURNAME.pythonanywhere.com/healthz` says `ok`.)
+7. **Check it.** Open `https://YOURNAME.pythonanywhere.com`. You get the front page, the same as the
+   main website. `https://YOURNAME.pythonanywhere.com/backup` says which copy it is.
 
 Free PythonAnywhere websites go to sleep if nobody touches them for three months: the Web tab has a
 **Run until 3 months from today** button that keeps it going.
 
 ## Updating it
 
-On your own computer, with DiceWeb cloned next to this repository:
+On your own computer, with project-site cloned next to this repository:
 
 ```
-python3 tools/sync.py          # copies DiceWeb into diceweb/
-python3 tools/sync.py --check  # or just: is diceweb/ out of date?
-git add -A && git commit -m "DiceWeb x.y.z" && git push
+python3 tools/sync.py          # copies the website into site/
+python3 tools/sync.py --check  # or just: is site/ out of date?
+git add -A && git commit -m "The website, up to date" && git push
 ```
 
-Trying out a DiceWeb that isn't on GitHub yet: `python3 tools/sync.py --from /path/to/that/DiceWeb`.
+Trying out a DiceWeb that isn't on the main website yet:
+`python3 tools/sync.py --diceweb ../DiceWeb` (it takes the place of the website's own DiceWeb, here only).
 
 Then on PythonAnywhere: **Consoles** → Bash →
 

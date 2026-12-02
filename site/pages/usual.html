@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>usual - order the usual</title>
+<meta name="description" content="usual remembers what you order, where from and who it's for, and makes ordering it again quick: your details ready to paste, what to say on the phone, and who owes what.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  /* usual: the site's plain white (or black at night) with usual's own colour and
+     typeface, and the picture of usual in the colours it really has. */
+  .page { --c: #ff7a5c; --display: "Bricolage Grotesque", system-ui, sans-serif; }
+  .screen { --bg: #ffffff; --panel: #fbf9f3; --ink: #1c1d21; --muted: #626771; --line: #ece8de; --accent: #e0502c; --accent-ink: #b8391a; --dark: #1c1d21; --dark-ink: #fbf9f3; --soft: #f6f3ec; }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="ahero wrap">
+    <div>
+      <h1>usual</h1>
+      <p class="tagline">Friday pizza, two clicks.</p>
+      <p class="lede">Type your name, phone, email and address <b>once</b>. Save your usual orders (who each thing is for, too) and usual prints each one as a receipt with the total and what everyone owes. Then it helps you order: every detail ready to copy into the website, exactly what to say on the phone, or the whole order written out to email. Rocco the raccoon knows where the good food is.</p>
+      <p class="ahero-go"><a class="btn" href="#get">Get usual</a><span>Free. Version {{usual_version}}.</span></p>
+    </div>
+    <div class="stage" id="stage" role="img" aria-label="Rocco the raccoon" style="--c:#ff7a5c"><canvas class="stage-bg"></canvas><canvas class="stage-who"></canvas></div>
+  </header>
+
+  <section class="wrap demo" aria-label="What usual looks like">
+    <div class="window"><div class="wbar" aria-hidden="true"><i></i><i></i><i></i><span>usual</span></div><div class="screen"><style>
+  .us { max-width: 360px; background: #fbf9f3; color: #24231f; font: 13px/1.55 var(--mono); padding: 22px 22px 18px; border-radius: 4px; box-shadow: 0 12px 30px -16px rgba(0,0,0,.35); position: relative; }
+  .us h3 { margin: 0; text-align: center; font: 700 1.05rem var(--mono); }
+  .us .s { text-align: center; color: #8d8a80; font-size: 12px; margin: 2px 0 0; }
+  .us hr { border: 0; border-top: 1.5px dashed rgba(36,35,31,.22); margin: 12px 0; }
+  .us .r { display: flex; justify-content: space-between; gap: 10px; }
+  .us .r small { display: block; color: #8d8a80; }
+  .us .k { color: #8d8a80; }
+  .us .tot { font-weight: 800; font-size: 14px; }
+  .us .stamp { position: absolute; right: 30px; top: 150px; transform: rotate(-9deg); border: 3px solid #e0502c; color: #e0502c; border-radius: 9px; padding: 4px 10px; font: 800 17px var(--display); }
+</style>
+<div class="mock" style="background:var(--soft)"><div class="us">
+  <h3>Sal's Pizza</h3><p class="s">Delivery to Home · (732) 555-0199</p><hr>
+  <div class="r"><span>1× Large pepperoni</span><span>$18.50</span></div>
+  <div class="r"><span>2× Garlic knots<small>for Maya · extra butter</small></span><span>$8.50</span></div><hr>
+  <div class="r"><span class="k">Food</span><span>$27.00</span></div><div class="r"><span class="k">Tax · delivery · tip</span><span>$9.34</span></div>
+  <div class="r tot"><span>About</span><span>$36.34</span></div><hr>
+  <div class="r"><span class="k">You</span><span>$24.92</span></div><div class="r"><span class="k">Maya</span><span>$11.42</span></div>
+  <div class="stamp">Ordered</div>
+</div></div></div></div>
+  </section>
+
+  <section class="wrap" id="get" aria-labelledby="get-title">
+    <div class="gethead"><h2 id="get-title">Get usual</h2><div class="os" role="group" aria-label="Your computer"><button type="button" data-os="sh" aria-pressed="true">Mac or Linux</button><button type="button" data-os="ps1" aria-pressed="false">Windows</button></div></div>
+    <div class="getbox">
+    <ol class="steps3">
+      <li><b>Open <span class="where">Terminal</span></b><p>Not sure how? <a href="/start">The picture guide shows you.</a></p></li>
+      <li><b>Copy the line below, paste it in, press Enter</b><p>Press Copy, then click in <span class="where">Terminal</span> and paste.</p></li>
+      <li><b>Type <code>usual</code> and press Enter</b><p>Already have pca? Pick usual there instead.</p></li>
+    </ol>
+    <div class="cmd"><code id="cmd">curl -fsSL {{origin}}/usual/install.sh | sh</code><button type="button" id="copy">Copy</button></div>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="use-title">
+    <h2 id="use-title">Using it</h2>
+    <dl class="uses">
+      <dt><code>usual</code></dt><dd>open the window: it walks you through setting up (you, a place, your usual)</dd>
+      <dt><code>Order online</code></dt><dd>opens the place's website, with your name, phone, email, address and the order each one click from being copied</dd>
+      <dt><code>Fill in my details</code></dt><dd>a bookmark that fills in checkout pages for you (in You)</dd>
+      <dt><code>Call</code></dt><dd>the number, and exactly what to say</dd>
+      <dt><code>I ordered it</code></dt><dd>stamps the receipt and keeps it in your history, with what you spend each month</dd>
+      <dt><code>usual order pizza</code></dt><dd>the same, in Terminal</dd>
+      <dt><code>usual on</code></dt><dd>once: reminders like "Friday pizza?", and usual in Spotlight</dd>
+      <dt><code>usual lock on</code></dt><dd>ask for Touch ID before showing anything</dd>
+    </dl>
+  </section>
+
+  <section class="wrap" aria-labelledby="safe-title">
+    <h2 id="safe-title">Your details stay yours</h2>
+    <ul class="rules">
+      <li>Everything is saved <b>on your computer only</b>, in <code>~/.usual</code>. usual never sends your details anywhere: you choose when to paste or send them.</li>
+      <li>usual <b>never asks for card numbers</b>. You pay the place the way you always do.</li>
+      <li>The Touch ID lock is Apple's own check, so a photo can't fool it. (Mac only.)</li>
+      <li>The checkout filler only fills boxes it recognises, skips password boxes, and never sends anything anywhere. Check what it filled before you order.</li>
+      <li>Works on Mac, Windows and Linux.</li>
+    </ul>
+  </section>
+
+  {{neighbours}}
+  <footer class="wrap foot"><a href="https://github.com/dpatel7-dev/usual">usual's source code</a><a href="/new">What's new in every app</a></footer>
+</main>
+<script>
+{{art}}
+drawStage(document.getElementById('stage'), 'usual');
+setupGet('usual');
+</script>
+</body>
+</html>

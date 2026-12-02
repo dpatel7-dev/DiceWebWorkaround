@@ -1,0 +1,22 @@
+[Unit]
+Description=Dice desktop for %i
+After=systemd-user-sessions.service plymouth-quit-wait.service dice.service live-config.service
+Wants=dice.service
+# keep trying however many times it stops (the default gives up after 5 quick tries)
+StartLimitIntervalSec=0
+Conflicts=getty@tty1.service
+
+[Service]
+User=%i
+PAMName=dice-session
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+StandardInput=tty-fail
+UtmpIdentifier=tty1
+UtmpMode=user
+Environment=XDG_SESSION_TYPE=wayland
+ExecStart=/usr/bin/cage -s -d -- /opt/dice/bin/dice-session
+Restart=always
+RestartSec=2

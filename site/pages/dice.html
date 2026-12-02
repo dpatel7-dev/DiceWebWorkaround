@@ -1,0 +1,1233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DiceOS - your own operating system for a Raspberry Pi or a PC</title>
+<meta name="description" content="DiceOS is an operating system for a Raspberry Pi or a PC, made of pixel worlds, with real Wi-Fi, files and Terminal. Set it up here first, then write it onto a microSD card, an NVMe drive or a USB stick.">
+<style>
+  /* DiceOS's own page. The colour comes from the world you pick: everything
+     else is plain white by day and black at night, with glass on top. */
+  .dtop { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 18px; padding: 14px clamp(16px, 3vw, 34px); }
+  .dtop::before { content: ""; position: absolute; inset: 0; z-index: -1; background: color-mix(in srgb, var(--bg) 82%, transparent); -webkit-backdrop-filter: blur(18px) saturate(170%); backdrop-filter: blur(18px) saturate(170%); box-shadow: 0 1px 0 var(--line); }
+  .brand { display: inline-flex; align-items: center; gap: 10px; font: 700 1.45rem/1 var(--pixel); text-decoration: none; }
+  .brand canvas { width: 32px; height: 32px; image-rendering: pixelated; }
+  .dtop nav { display: flex; gap: 4px; margin-left: auto; flex-wrap: wrap; }
+  .dtop nav a { padding: 9px 13px; border-radius: 11px; text-decoration: none; font-weight: 700; font-size: .95rem; color: var(--muted); }
+  .dtop nav a:hover { color: var(--ink); background: var(--soft); }
+  .btn.main { background: var(--c); color: #141416; }
+  .btn.main:hover { background: color-mix(in oklab, var(--c) 86%, #fff); }
+  .btn.soft { background: var(--soft); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+  .btn.soft:hover { background: var(--bg); }
+  .go2 { display: flex; flex-wrap: wrap; gap: 8px; }
+  .fam { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+  .prod { display: grid; grid-template-rows: auto auto 1fr auto; gap: 6px; padding: 18px; border-radius: 20px; text-decoration: none; color: var(--ink); background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow .15s; }
+  .prod:hover { box-shadow: inset 0 0 0 2px var(--ink); }
+  .prod .pi { width: 52px; height: 52px; margin-bottom: 6px; }
+  .prod .pi canvas { display: block; border-radius: 13px; }
+  .prod b { font: 700 1.3rem/1.1 var(--pixel); }
+  .prod span:not(.pi) { color: var(--muted); line-height: 1.45; }
+  .prod em { font-style: normal; font-weight: 700; margin-top: 6px; }
+  section > h2, .h2 { font: 700 clamp(1.9rem, 3.4vw, 2.7rem)/1.05 var(--pixel); margin: 0 0 10px; letter-spacing: -.01em; }
+  .lede { color: var(--muted); font-size: 1.1rem; margin: 0 0 26px; max-width: 46em; }
+  .make { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 460px); gap: 34px; align-items: start; padding-top: 50px; }
+  .sets { display: grid; gap: 16px; }
+  fieldset { border: 0; margin: 0; padding: 20px 22px 22px; border-radius: 24px; background: var(--soft); box-shadow: inset 0 0 0 1px var(--line); display: grid; gap: 14px; min-width: 0; }
+  legend { float: left; width: 100%; padding: 0; margin: 0 0 4px; font: 700 1.35rem/1.2 var(--pixel); }
+  legend + * { clear: left; }
+  .f { display: grid; gap: 6px; min-width: 0; align-content: start; }
+  .f > span { font-weight: 700; }
+  .f small, .hint { color: var(--muted); font-size: .88rem; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  input[type=text], input[type=password], input[type=url], select { font: inherit; font-weight: 700; color: var(--ink); background: var(--bg); border: 0; border-radius: 12px; padding: 12px 14px; box-shadow: inset 0 0 0 1px var(--line); width: 100%; min-width: 0; }
+  input:focus-visible, select:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--ink); }
+  .pw { position: relative; }
+  .pw button { position: absolute; right: 6px; top: 6px; bottom: 6px; border: 0; border-radius: 9px; padding: 0 12px; font: 700 .85rem/1 var(--read); background: var(--soft); color: var(--muted); cursor: pointer; }
+  .seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 4px; border-radius: 14px; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); justify-self: start; }
+  .seg button { font: 700 .92rem/1 var(--read); border: 0; background: none; color: var(--muted); padding: 10px 14px; border-radius: 10px; cursor: pointer; }
+  .seg button[aria-pressed=true] { background: var(--ink); color: var(--bg); }
+  .picks { display: flex; flex-wrap: wrap; gap: 8px; }
+  .picks button { width: 58px; height: 58px; padding: 0; border: 0; border-radius: 15px; overflow: hidden; cursor: pointer; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); }
+  .picks button canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+  .picks button[aria-pressed=true] { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--ink); }
+  .picks.worlds button { width: 72px; height: 72px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips label { display: inline-flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 12px; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); font-weight: 700; cursor: pointer; }
+  .chips input { accent-color: var(--ink); }
+  .chips label:has(input:checked) { box-shadow: inset 0 0 0 2px var(--ink); }
+  .chips i { width: 10px; height: 10px; border-radius: 3px; }
+  .sw { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+  .sw b { display: block; }
+  .toggle { appearance: none; width: 48px; height: 30px; border-radius: 10px; background: var(--soft-2, #ececf0); box-shadow: inset 0 0 0 1px var(--line); position: relative; cursor: pointer; flex: none; margin: 0; }
+  .toggle::after { content: ""; position: absolute; top: 4px; left: 4px; width: 22px; height: 22px; border-radius: 7px; background: var(--bg); box-shadow: 0 1px 4px rgba(0, 0, 0, .3); transition: left .18s; }
+  .toggle:checked { background: #4fc16b; }
+  .toggle:checked::after { left: 22px; }
+  .toggle:disabled { opacity: .45; cursor: default; }
+  :root[data-look=dark] .toggle { background: #1b1b1f; }
+
+  /* the preview: your desktop, as you set it up */
+  .side { position: sticky; top: 84px; display: grid; gap: 16px; }
+  .screen { position: relative; border-radius: 22px; overflow: hidden; aspect-ratio: 16 / 10; box-shadow: 0 0 0 10px #1b1b1f, 0 0 0 11px var(--line), 0 34px 60px -30px rgba(0, 0, 0, .5); background: #000; margin: 10px; }
+  .screen canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+  .swatch-seg { display: flex; flex-wrap: wrap; gap: 8px; }
+  .swatch-seg button { width: 32px; height: 32px; border-radius: 10px; border: 0; background: var(--sw); box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); cursor: pointer; }
+  .swatch-seg button.auto { width: auto; padding: 0 12px; color: #fff; font-weight: 700; text-shadow: 0 1px 2px rgba(0,0,0,.4); background: conic-gradient(from 200deg, #ff707a, #f5c431, #8fd16a, #3a9be8, #d39cf5, #ff707a); }
+  .swatch-seg button[aria-pressed=true] { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ink); }
+  .traced-pick { padding: 14px 16px; border-radius: 12px; background: color-mix(in srgb, var(--ink) 4%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 30%, transparent), inset 0 1px 0 rgba(255, 255, 255, .6); }
+  .sets select.wide { width: 100%; }
+  .screen .win { position: absolute; left: 9%; top: 11%; width: 58%; padding: 12px 14px; border-radius: 14px; display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; }
+  .screen .win canvas { position: static; width: 40px; height: 40px; border-radius: 10px; }
+  .screen .win b { display: block; font: 700 1.05rem/1.1 var(--pixel); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .screen .win span { display: block; color: var(--muted); font-size: .72rem; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .screen .shelf { position: absolute; left: 50%; bottom: 4%; transform: translateX(-50%); display: flex; gap: 5px; padding: 5px 7px; border-radius: 12px; }
+  .screen .shelf i { width: 16px; height: 16px; border-radius: 5px; }
+  .screen .tray { position: absolute; right: 3%; bottom: 4%; padding: 6px 9px; border-radius: 12px; font: 700 .7rem/1 var(--pixel); display: flex; gap: 6px; align-items: center; }
+  .screen .glass::after { border-radius: inherit; }
+  .out { padding: 20px; border-radius: 24px; display: grid; gap: 12px; }
+  .out h3 { font: 700 1.25rem/1.2 var(--pixel); margin: 0; }
+  .out p { margin: 0; color: var(--muted); font-size: .95rem; }
+  .out .btn { justify-content: center; }
+  .code { display: none; gap: 8px; padding: 14px; border-radius: 16px; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); }
+  .code.on { display: grid; }
+  .code b { font: 700 2rem/1 var(--pixel); letter-spacing: .12em; }
+  .warn { color: #c2410c; font-weight: 700; font-size: .9rem; }
+  /* apps to install, websites as apps, your home screens, your files */
+  .chips label small { font-weight: 700; font-size: .72rem; padding: 2px 6px; border-radius: 6px; color: var(--muted); background: var(--soft); }
+  .addrow { display: flex; gap: 8px; min-width: 0; }
+  .addrow input { flex: 1 1 0; }
+  .addrow .btn { flex: none; }
+  .rows { display: grid; gap: 6px; }
+  .rows:empty { display: none; }
+  .row { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 8px 8px 8px 12px; border-radius: 12px; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); }
+  .row b { flex: none; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: .88rem; }
+  .row button { flex: none; width: 30px; height: 30px; border: 0; border-radius: 9px; background: none; color: var(--muted); font: 700 1.1rem/1 var(--read); cursor: pointer; }
+  .row button:hover { background: var(--soft); color: var(--ink); }
+  .row i { flex: none; width: 10px; height: 10px; border-radius: 3px; }
+  .lay { display: grid; gap: 8px; }
+  .lay div { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); gap: 10px; align-items: baseline; }
+  .lay dt { font-weight: 700; }
+  .lay dd { margin: 0; color: var(--muted); font-size: .92rem; }
+  .total { font-weight: 700; font-size: .92rem; }
+  .total.over { color: #c2410c; }
+  :root[data-look=dark] .total.over { color: #ffb48a; }
+  :root[data-look=dark] .warn { color: #ffb48a; }
+
+  /* getting it onto a card */
+  .card-sec { padding-top: 70px; }
+  .routes { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+  .routes button { font: 700 1rem/1 var(--read); border: 0; padding: 13px 18px; border-radius: 14px; background: var(--soft); color: var(--muted); cursor: pointer; box-shadow: inset 0 0 0 1px var(--line); }
+  .routes button[aria-selected=true] { background: var(--ink); color: var(--bg); box-shadow: none; }
+  .devices { display: inline-flex; gap: 4px; padding: 4px; margin: 0 0 18px; border-radius: 16px; background: var(--soft); box-shadow: inset 0 0 0 1px var(--line); }
+  .devices button { font: 700 1.05rem/1 var(--read); border: 0; padding: 12px 22px; border-radius: 12px; background: none; color: var(--muted); cursor: pointer; }
+  .devices button[aria-pressed=true] { background: var(--bg); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .12), inset 0 0 0 1px var(--line); }
+  .devices button:focus-visible, .routes button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .dev { display: none; }
+  .dev.on { display: block; }
+  .route { display: none; }
+  .route.on { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+  ol.steps { list-style: none; counter-reset: s; margin: 0; padding: 0; display: grid; gap: 10px; }
+  ol.steps li { counter-increment: s; display: grid; grid-template-columns: 38px 1fr; gap: 14px; align-items: start; padding: 14px 16px; border-radius: 18px; background: var(--soft); box-shadow: inset 0 0 0 1px var(--line); }
+  ol.steps li::before { content: counter(s); width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; font: 700 1.1rem/1 var(--pixel); background: var(--ink); color: var(--bg); }
+  ol.steps li b { display: block; margin-bottom: 2px; }
+  ol.steps li span { color: var(--muted); }
+  ol.steps .cmd { margin-top: 10px; }
+  .aside { padding: 20px 22px; border-radius: 22px; background: var(--c-soft); display: grid; gap: 10px; }
+  .aside h3 { margin: 0; font: 700 1.2rem/1.2 var(--pixel); }
+  .aside p { margin: 0; }
+  .know { padding-top: 70px; padding-bottom: 40px; }
+  .know dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 0; }
+  .know dl div { padding: 18px 20px; border-radius: 20px; background: var(--soft); box-shadow: inset 0 0 0 1px var(--line); }
+  .know dt { font-weight: 700; margin-bottom: 4px; }
+  .know dd { margin: 0; color: var(--muted); }
+  footer { padding: 30px clamp(18px, 3vw, 34px) 120px; color: var(--muted); }
+  footer a { color: inherit; }
+  @media (max-width: 960px) {
+    .make, .route.on { grid-template-columns: 1fr; }
+    .side { position: static; }
+    .dtop nav a:not(.keep) { display: none; }
+  }
+  @media (max-width: 560px) { .two { grid-template-columns: 1fr; } }
+
+  /* ---------- the story at the top (js below): it starts as a plain old web page, which slides away
+     to show the die. Turn it with the pointer; scrolling opens it up into everything DiceOS is made of,
+     then everything it does, and closes it again. Always on black, whatever the time of day. ---------- */
+  #story { position: relative; height: 900vh; background: #000; color: #f3f3f5; }
+  .st-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
+  .st-pin.grabbing { cursor: grabbing; }
+  .st-pin > * { position: absolute; }
+  .st-glow { inset: 0; background: radial-gradient(42vmax 34vmax at var(--gx, 50%) var(--gy, 52%), rgba(120, 140, 255, .13), transparent 70%); }
+  .st-dots, #die { inset: 0; width: 100%; height: 100%; display: block; }
+  .st-word { left: 0; right: 0; top: 50%; transform: translateY(-54%); text-align: center; font: 700 clamp(6rem, 25vw, 26rem)/.8 var(--pixel); letter-spacing: -.03em; color: #16161b; white-space: nowrap; pointer-events: none; }
+  .st-copy { left: clamp(20px, 6vw, 96px); bottom: clamp(96px, 14vh, 150px); max-width: min(34em, 84vw); pointer-events: none; opacity: 0; }
+  .st-copy h1, .st-copy h2 { font: 700 clamp(2.4rem, 5.4vw, 4.6rem)/.95 var(--pixel); margin: 0 0 14px; letter-spacing: -.02em; color: #fff; }
+  .st-copy p { margin: 0; font-size: clamp(1.05rem, 1.5vw, 1.3rem); line-height: 1.45; color: #a7a7b3; }
+  .st-copy p b { color: #fff; font-weight: 700; }
+  .st-copy .go { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px; pointer-events: auto; }
+  .st-copy .btn.main { background: #fff; color: #000; }
+  .st-copy .btn.main:hover { background: #dcdce4; }
+  .st-copy .btn.soft { background: rgba(255, 255, 255, .1); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); }
+  .st-copy .btn.soft:hover { background: rgba(255, 255, 255, .18); }
+  #c-ring { bottom: auto; top: clamp(86px, 13vh, 130px); }
+  .st-end { left: 50%; bottom: clamp(70px, 10vh, 120px); transform: translateX(-50%); text-align: center; }
+  .st-end .go { justify-content: center; }
+  .st-hint { left: 50%; top: clamp(76px, 12vh, 120px); transform: translateX(-50%); font: 700 .88rem/1 var(--read); color: #8a8a96; padding: 9px 14px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); opacity: 0; pointer-events: none; white-space: nowrap; }
+  /* everything DiceOS is made of: plates, stacked in 3D, from the computer up */
+  .st-layers { inset: 0; perspective: 1800px; perspective-origin: 55% 40%; pointer-events: none; }
+  .st-stack { position: absolute; left: 36%; top: 60%; width: 0; height: 0; transform-style: preserve-3d; transform: rotateX(60deg) rotateZ(-36deg); }
+  .plate { position: absolute; left: calc(var(--ps) / -2); top: calc(var(--ps) / -2); width: var(--ps); height: var(--ps); border-radius: calc(var(--ps) * .13); transform-style: preserve-3d;
+    background: radial-gradient(circle at 1px 1px, rgba(255, 255, 255, .22) 1px, transparent 1.6px) 0 0 / 14px 14px, linear-gradient(150deg, color-mix(in srgb, var(--pc) 92%, #fff), color-mix(in srgb, var(--pc) 55%, #000) 80%);
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .38), inset 0 -10px 24px rgba(0, 0, 0, .25), 0 0 80px -16px var(--pc); opacity: 0; }
+  .plate > canvas, .plate > img { position: absolute; left: 50%; top: 50%; width: 34%; height: 34%; transform: translate(-50%, -50%); image-rendering: pixelated; filter: drop-shadow(0 6px 0 rgba(0, 0, 0, .18)); border-radius: 22%; }
+  .plate .tag { position: absolute; left: 100%; top: 50%; width: max-content; max-width: min(30vw, 340px); transform-origin: 0 0; transform: rotateZ(36deg) rotateX(-60deg) translate(calc(var(--ps) * .22), -50%); pointer-events: none; }
+  .plate .tag b { display: flex; align-items: center; gap: 10px; font: 700 clamp(1.15rem, 1.7vw, 1.6rem)/1 var(--pixel); color: #fff; }
+  .plate .tag b::before { content: ""; width: 34px; height: 1px; background: var(--pc); }
+  .plate .tag span { display: block; margin: 6px 0 0 44px; font-size: clamp(.82rem, 1.05vw, .98rem); line-height: 1.4; color: #a7a7b3; max-height: 0; opacity: 0; overflow: hidden; transition: opacity .25s, max-height .25s; }
+  .plate .tag.now span { display: none; }
+  #c-layer { max-width: min(24em, 36vw); }
+  #c-layer h2 { color: var(--lc, #fff); font-size: clamp(2rem, 4vw, 3.4rem); }
+  .plate .tag:not(.now) b { color: #8b8b97; font-size: clamp(.95rem, 1.3vw, 1.2rem); }
+  .plate .tag:not(.now) b::before { width: 22px; }
+  /* and everything it does: a ring of them, turning as you scroll */
+  .st-ring { inset: 0; perspective: 1700px; pointer-events: none; }
+  .st-ring-in { position: absolute; left: 50%; top: 60%; width: 0; height: 0; transform-style: preserve-3d; }
+  .fcard { position: absolute; left: -78px; top: -92px; width: 156px; height: 184px; padding: 16px 14px; border-radius: 26px; display: grid; align-content: start; gap: 8px; backface-visibility: hidden;
+    background: linear-gradient(170deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, .03)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .13), inset 0 1px 0 rgba(255, 255, 255, .18); }
+  .fcard canvas, .fcard .gtile { width: 52px; height: 52px; border-radius: 13px; display: grid; place-items: center; }
+  .fcard .gtile img { width: 30px; height: 30px; image-rendering: pixelated; }
+  .fcard b { font: 700 1.05rem/1.1 var(--pixel); color: #fff; }
+  .fcard span { font-size: .8rem; line-height: 1.35; color: #9d9daa; }
+  /* the plain old page it starts as */
+  .plain { inset: 0; z-index: 5; background: #fff; color: #000; font: 16px/1.25 "Times New Roman", Times, serif; padding: 8px; cursor: auto; user-select: text; -webkit-user-select: text; transform-origin: 0 50%;
+    box-shadow: 30px 0 80px rgba(0, 0, 0, .5); will-change: transform; }
+  .plain .pl-h { font: bold 2em/1.1 "Times New Roman", Times, serif; margin: .67em 0; }
+  .plain p { margin: 1em 0; }
+  .plain a { color: #0000ee; text-decoration: underline; }
+  .plain a:visited { color: #551a8b; }
+  .plain input, .plain button { all: revert; }
+  .plain input { font: 13.33px Arial, sans-serif; padding: 1px 2px; border: 2px inset #e0e0e0; width: 220px; background: #fff; color: #000; border-radius: 0; box-shadow: none; }
+  .plain button { font: 13.33px Arial, sans-serif; padding: 1px 6px; color: #000; background: #efefef; border: 2px outset #e0e0e0; border-radius: 0; }
+  .plain hr { margin: 1em 0; }
+  .plain small { font-size: 13px; }
+  body.plain-on .dtop, body.plain-on .dk { opacity: 0; pointer-events: none; }
+  .dtop, .dk { transition: opacity .3s; }
+  body.on-story .dtop { color: #f3f3f5; }
+  body.on-story .dtop::before { background: rgba(0, 0, 0, .55); box-shadow: 0 1px 0 rgba(255, 255, 255, .08); }
+  body.on-story .dtop nav a { color: #a7a7b3; }
+  body.on-story .dtop nav a:hover { color: #fff; background: rgba(255, 255, 255, .1); }
+  .st-fallback #die { image-rendering: pixelated; }
+  @media (max-width: 760px) {
+    .st-stack { left: 30%; top: 60%; }
+    .plate .tag { max-width: 52vw; }
+    .plate .tag span { display: none; }
+    .st-copy { bottom: 110px; }
+    #c-layer { max-width: 84vw; top: 84px; bottom: auto; }
+    #c-layer h2 { font-size: 1.9rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .plain { box-shadow: none; } }
+</style>
+</head>
+<body style="--c:#ff707a" class="plain-on">
+<header class="dtop">
+  <a class="brand" href="/" aria-label="Back to the start"><canvas id="logo" width="32" height="32" aria-hidden="true"></canvas>DiceOS</a>
+  <nav aria-label="On this page"><a href="#make" class="keep">Make it yours</a><a href="#card">Put it on your computer</a><a href="#family">The Dice family</a><a href="/diceweb/">Try it in your browser</a><a href="/apps">The Terminal apps</a></nav>
+</header>
+
+<div id="story">
+  <div class="st-pin" id="pin">
+    <div class="st-glow" aria-hidden="true"></div>
+    <canvas class="st-dots" id="dots" aria-hidden="true"></canvas>
+    <div class="st-word" aria-hidden="true">DiceOS</div>
+    <canvas id="die" role="img" aria-label="The Dice die: black, with white dots. Drag it to turn it."></canvas>
+    <div class="st-layers" aria-hidden="true"><div class="st-stack" id="stack"></div></div>
+    <div class="st-ring" aria-hidden="true"><div class="st-ring-in" id="ring"></div></div>
+    <div class="st-hint" id="hint">Drag the die to turn it</div>
+    <div class="st-copy" id="c-hero"><h1>DiceOS</h1><p>An operating system for your <b>Raspberry Pi</b> or <b>PC</b>, made of pixel worlds. Keep scrolling to open it up.</p></div>
+    <div class="st-copy" id="c-open"><h2>Open it up.</h2><p>Everything DiceOS is made of, from the computer up.</p></div>
+    <div class="st-copy" id="c-layer"><h2 id="c-layer-n"></h2><p id="c-layer-p"></p></div>
+    <div class="st-copy" id="c-ring"><h2>And everything it does.</h2><p id="c-ring-n">All of it already inside, the first time you switch it on.</p></div>
+    <div class="st-copy st-end" id="c-end"><h2>Yours from the first start.</h2><p>Pick your world, your Wi-Fi and your apps on this page, put DiceOS on a card, a drive or a USB stick, and switch it on.</p>
+      <div class="go"><a class="btn main" href="#make">Make it yours</a><a class="btn soft" href="/diceweb/">Try it in your browser</a></div></div>
+    <div class="plain" id="plain">
+      <div class="pl-h">DiceOS</div>
+      <p>An operating system for the Raspberry Pi and PCs.</p>
+      <form id="pl-form"><input type="text" id="pl-in" aria-label="Search this page" autocomplete="off"> <button type="submit">Go</button></form>
+      <p><a href="#make">Download</a></p>
+      <hr>
+      <small>Last updated <span id="pl-date"></span>. Keep scrolling.</small>
+    </div>
+  </div>
+</div>
+
+<section class="wrap make" id="make">
+  <div>
+    <h2 class="h2">Make it yours</h2>
+    <p class="lede">Everything here is optional: leave something blank and DiceOS asks on the screen instead. Your passwords stay on this computer. They only go into your file.</p>
+    <form class="sets" id="form" autocomplete="off" onsubmit="return false">
+      <fieldset>
+        <legend>You</legend>
+        <div class="two">
+          <label class="f"><span>Your name</span><input type="text" data-k="name" maxlength="20" placeholder="Your first name"></label>
+          <label class="f"><span>The computer's name</span><input type="text" data-k="computer" maxlength="40" placeholder="dice" pattern="[a-z0-9-]+"><small>On your network. Small letters, numbers and dashes.</small></label>
+        </div>
+        <label class="f"><span>A password</span><span class="pw"><input type="password" data-k="password" maxlength="64" placeholder="Leave blank to keep: dice"><button type="button" data-show="password">Show</button></span><small>For signing in to DiceOS (and SSH). The user is called dice.</small></label>
+        <div class="f"><span>Your picture</span><div class="picks" id="buddies"></div></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Wi-Fi</legend>
+        <div class="two">
+          <label class="f"><span>Network name</span><input type="text" data-k="wifi.ssid" maxlength="32" placeholder="The name of your Wi-Fi"></label>
+          <label class="f"><span>Password</span><span class="pw"><input type="password" data-k="wifi.password" maxlength="63"><button type="button" data-show="wifi.password">Show</button></span></label>
+        </div>
+        <div class="two">
+          <label class="f"><span>Country</span><select data-k="wifi.country" id="country"></select><small>Wi-Fi rules differ by country.</small></label>
+          <label class="sw"><span><b>Hidden network</b><small class="hint">Only if your Wi-Fi doesn't show its name.</small></span><input class="toggle" type="checkbox" data-k="wifi.hidden"></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Where you are</legend>
+        <div class="two">
+          <label class="f"><span>Time zone</span><select data-k="timezone" id="tz"></select></label>
+          <label class="f"><span>Keyboard</span><select data-k="keyboard" id="kb"></select></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Look</legend>
+        <div class="f"><span>Day or night</span><div class="seg" data-seg="look"><button type="button" data-v="auto">Follow the clock</button><button type="button" data-v="day">Always day</button><button type="button" data-v="night">Always night</button></div><small>Following the clock means light by day and dark after sunset.</small></div>
+        <div class="f"><span>Your desktop's world</span><div class="picks worlds" id="worlds"></div></div>
+        <label class="sw traced-pick"><span><b>Traced mode</b><small class="hint">Your world painted by hand, pixel by pixel: brush strokes, an ink line round everything, and small things going on if you watch (sheep, smoke from a chimney, a balloon). The preview shows it.</small></span><input class="toggle" type="checkbox" data-k="traced"></label>
+        <div class="f"><span>Accent colour</span><div class="swatch-seg" id="accent"></div><small>Auto takes the colour of whatever's picked.</small></div>
+        <div class="two">
+          <div class="f"><span>Text size</span><div class="seg" data-seg="text"><button type="button" data-v="normal">Normal</button><button type="button" data-v="large">Large</button><button type="button" data-v="larger">Larger</button></div></div>
+          <div class="f"><span>Clock</span><div class="seg" data-seg="clock"><button type="button" data-v="auto">Auto</button><button type="button" data-v="12">12 hours</button><button type="button" data-v="24">24 hours</button></div></div>
+        </div>
+        <div class="two">
+          <div class="f"><span>Temperatures</span><div class="seg" data-seg="units"><button type="button" data-v="f">°F</button><button type="button" data-v="c">°C</button></div></div>
+          <div class="f"><span>Night light</span><div class="seg" data-seg="nightlight"><button type="button" data-v="off">Off</button><button type="button" data-v="night">At night</button><button type="button" data-v="on">Always</button></div></div>
+        </div>
+        <div class="two">
+          <label class="sw"><span><b>Less motion</b><small class="hint">Calmer screens: no dissolves, no flying tiles.</small></span><input class="toggle" type="checkbox" data-k="lessMotion"></label>
+          <label class="sw"><span><b>Sounds</b><small class="hint">Clicks and chimes as you move around.</small></span><input class="toggle" type="checkbox" data-k="sounds"></label>
+        </div>
+        <div class="two">
+          <div class="f"><span>Start in</span><div class="seg" data-seg="start"><button type="button" data-v="desktop">The desktop</button><button type="button" data-v="gaming">DiceTV</button><button type="button" data-v="home">Dice Home</button></div></div>
+          <div class="f"><span>Start-up animation</span><div class="seg" data-seg="boot"><button type="button" data-v="full">Full</button><button type="button" data-v="quick">Quick</button><button type="button" data-v="off">Off</button></div></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>DiceTV</legend>
+        <div class="two">
+          <label class="f"><span>Your live TV service</span><select data-k="tv.live" id="tvlive" class="wide"></select><small>Channels you don't have another way open in its app.</small></label>
+          <label class="f"><span>Antenna tuner</span><input type="text" data-k="tv.tuner" maxlength="80" placeholder="hdhomerun.local"><small>Free local channels from an antenna, if you have a tuner like an HDHomeRun.</small></label>
+        </div>
+        <div class="f"><span>Apps you pay for</span><div class="chips" id="tvhave"></div><small>Tried first when a channel or a game is on more than one.</small></div>
+        <div class="two">
+          <label class="sw"><span><b>Deuce</b><small class="hint">The voice assistant: hold the remote's microphone button and talk.</small></span><input class="toggle" type="checkbox" data-k="deuce.on"></label>
+          <label class="sw"><span><b>Deuce talks back</b><small class="hint">Says its answers out loud.</small></span><input class="toggle" type="checkbox" data-k="deuce.talk"></label>
+        </div>
+        <div class="f"><span>Ambient screen</span><div class="seg" data-seg="ambient.after"><button type="button" data-v="5">After 5 min</button><button type="button" data-v="10">10 min</button><button type="button" data-v="30">30 min</button><button type="button" data-v="0">Never</button></div><small>A big clock over your world when nothing's open.</small></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Desktop</legend>
+        <div class="two">
+          <label class="sw"><span><b>Snap windows</b><small class="hint">Drag a window to an edge to fill that half.</small></span><input class="toggle" type="checkbox" data-k="desk.snap"></label>
+          <label class="sw"><span><b>Hot corner</b><small class="hint">The top-left corner shows every window.</small></span><input class="toggle" type="checkbox" data-k="desk.hotCorner"></label>
+        </div>
+        <label class="sw"><span><b>Home on the desktop</b><small class="hint">The Home folder in the corner of the desktop.</small></span><input class="toggle" type="checkbox" data-k="desk.homeIcon"></label>
+        <label class="sw"><span><b>Shield: block ads in every app</b><small class="hint">Ads, pop-ups and trackers go nowhere, for every app on the computer. Websites and YouTube are covered either way.</small></span><input class="toggle" type="checkbox" data-k="shield.system"></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Screen</legend>
+        <div class="f"><span>Turn the screen</span><div class="seg" data-seg="screen.rotate"><button type="button" data-v="0">Normal</button><button type="button" data-v="90">90°</button><button type="button" data-v="180">180°</button><button type="button" data-v="270">270°</button></div><small>For a touch screen mounted sideways or upside down, like on a wall.</small></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Apps</legend>
+        <div class="f"><span>Apps to install</span><div class="chips" id="flathub"></div><small>From Flathub. DiceOS installs them by itself the first time it's online. Flathub doesn't make every app for a Raspberry Pi, so a Pi skips the PC ones.</small></div>
+        <div class="f"><span>Another app</span><span class="addrow"><input type="text" id="fhid" placeholder="Its Flathub ID, like org.mozilla.Thunderbird" spellcheck="false" autocapitalize="off"><button class="btn soft" type="button" id="fhadd">Add</button></span><small>It's the last part of the app's address on flathub.org.</small></div>
+        <div class="f"><span>Websites as apps</span><div class="rows" id="webapps"></div><span class="addrow"><input type="text" id="waname" placeholder="Name" maxlength="40" aria-label="The website's name"><input type="url" id="waurl" placeholder="https://" aria-label="Its address"><button class="btn soft" type="button" id="waadd">Add</button></span><small>Each one opens in its own window, like an app, and sits with your other apps.</small></div>
+        <label class="f"><span>Your Home Assistant</span><input type="url" data-k="homeassistant" placeholder="http://homeassistant.local:8123"><small>Its address. SereneTab, DiceOS's browser, gets a shortcut to your dashboard.</small></label>
+        <div class="f"><span>Terminal apps to install too</span><div class="chips" id="suite"></div><small>They install by themselves after the first start, once it's online.</small></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Your home screens</legend>
+        <p class="hint">Open a version of DiceOS in a new tab and set it up the way you want it: what's in the dock, the big tiles on DiceTV's Home, what's pinned in the Dice menu and the widgets on the desktop. Its Store picks apps to install, and its Settings change the look. It all comes back here.</p>
+        <dl class="lay" id="layout"></dl>
+        <div class="go2"><button class="btn main" type="button" id="arrange">Open a version to set up</button><button class="btn soft" type="button" id="unarrange">Back to the usual</button></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Your files</legend>
+        <p class="hint">Copy files and folders from this computer onto your DiceOS. Nothing is uploaded: they're packed into <b>dice-files.zip</b> right here, and it goes next to your dice.json. Folders keep their names; single files go into Pictures, Music, Videos or Documents.</p>
+        <div class="go2"><button class="btn soft" type="button" id="addfiles">Add files</button><button class="btn soft" type="button" id="addfolder">Add a folder</button></div>
+        <input type="file" id="filepick" multiple hidden><input type="file" id="folderpick" webkitdirectory multiple hidden>
+        <div class="rows" id="files"></div>
+        <p class="total" id="filetotal" hidden></p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Access and updates</legend>
+        <label class="sw"><span><b>SSH</b><small class="hint" id="ssh-hint">Sign in to DiceOS from another computer. Needs a password above.</small></span><input class="toggle" type="checkbox" data-k="ssh" id="ssh"></label>
+        <label class="sw"><span><b>Automatic updates</b><small class="hint">DiceOS checks for a newer DiceOS once a week.</small></span><input class="toggle" type="checkbox" data-k="updates"></label>
+      </fieldset>
+    </form>
+  </div>
+
+  <aside class="side">
+    <div class="screen" id="screen" aria-label="A preview of your DiceOS desktop">
+      <canvas id="wall"></canvas>
+      <div class="win glass"><canvas id="pv-face" width="40" height="40"></canvas><div><b id="pv-hi">Hi there</b><span id="pv-host">dice</span><span id="pv-wifi">No Wi-Fi yet</span></div></div>
+      <div class="shelf glass" id="pv-shelf"></div>
+      <div class="tray glass"><span id="pv-wf"></span><span id="pv-time"></span></div>
+    </div>
+    <div class="out glass">
+      <h3>Your DiceOS</h3>
+      <p>Save your settings as <b>dice.json</b>. On a Pi, drop it onto the card's <b>bootfs</b> drive after writing DiceOS. On a PC, put it on a USB stick.</p>
+      <div class="go2"><button class="btn main" type="button" id="save">Save dice.json</button><button class="btn soft" type="button" id="try">Try it in the emulator</button></div>
+      <div class="go2" id="zipbox" hidden><button class="btn main" type="button" id="savezip">Save dice-files.zip</button></div>
+      <p id="ziphint" hidden>Your files are in <b>dice-files.zip</b>. Put it in the same place as dice.json.</p>
+      <p class="warn" id="warn" hidden></p>
+      <p>Installing onto a computer that already runs Raspberry Pi OS, Debian or Ubuntu? A setup code carries everything except the passwords.</p>
+      <button class="btn soft" type="button" id="getcode">Get a setup code</button>
+      <div class="code" id="code"><span class="hint">Your setup code (it lasts 30 days)</span><b id="code-v"></b></div>
+    </div>
+  </aside>
+</section>
+
+<section class="wrap card-sec" id="card">
+  <h2>Put it on your computer</h2>
+  <p class="lede">DiceOS runs on a Raspberry Pi or on a PC. Writing DiceOS erases whatever is on that card, drive or USB stick, so use a different one from Home Assistant's.</p>
+  <div class="devices" role="group" aria-label="Which computer">
+    <button type="button" data-dev="pi" aria-pressed="true">Raspberry Pi</button>
+    <button type="button" data-dev="pc" aria-pressed="false">PC</button>
+  </div>
+
+  <div class="dev on" data-dev="pi">
+  <div class="routes" role="tablist">
+      <button type="button" role="tab" data-r="imager" aria-selected="true">With Raspberry Pi Imager</button>
+      <button type="button" role="tab" data-r="pi" aria-selected="false">No admin password? Use the Pi</button>
+      <button type="button" role="tab" data-r="os" aria-selected="false">Already have Raspberry Pi OS</button>
+    </div>
+
+    <div class="route on" data-route="imager" role="tabpanel">
+      <ol class="steps">
+        <li><div><b>Download DiceOS</b><span>One file, about a gigabyte: dice-arm64.img.xz.</span><div style="margin-top:10px"><a class="btn main" href="https://github.com/dpatel7-dev/DiceOS/releases/latest/download/dice-arm64.img.xz">Download DiceOS</a></div></div></li>
+        <li><div><b>Open Raspberry Pi Imager</b><span>Get it free from raspberrypi.com/software. On a Mac it asks for an administrator password to write cards.</span></div></li>
+        <li><div><b>Choose your Pi, then the DiceOS file</b><span>Under Operating System, scroll to the bottom, choose Use custom, and pick the file you downloaded.</span></div></li>
+        <li><div><b>Choose where it goes</b><span>The microSD card, or the NVMe drive in a USB adapter. OS customisation is up to you: DiceOS uses its Wi-Fi, time zone, keyboard and password, and a dice.json does all that and more.</span></div></li>
+        <li><div><b>Write, then add your settings</b><span>When it's finished, the card shows up as a drive called bootfs. Drag your dice.json onto it (and dice-files.zip, if you made one), then eject it. bootfs has room for about 400 MB of files; for more, put both on a USB stick instead.</span></div></li>
+        <li><div><b>Switch the Pi on</b><span>The first start is black for a moment, then says Setting up under the turning die and takes a minute or two. There's nothing to press. Then DiceOS says hello by name.</span></div></li>
+      </ol>
+      <div class="aside"><h3>NVMe drives</h3><p>On a Pi 5 with an NVMe drive, write DiceOS onto the drive through a USB adapter, or use the Pi itself (the next tab). With no microSD card in, the Pi 5 starts from the NVMe drive.</p></div>
+      <div class="aside"><h3>If it doesn't start</h3><p>DiceOS says so on the screen, tries to fix it and restarts by itself. If it still can't, put the card in your computer and open the bootfs drive: DICE-PROBLEM.txt says what went wrong. DICE-LAST-START.txt, there after every start, says whether the desktop came up. Writing DiceOS onto the card again fixes almost anything.</p></div>
+    </div>
+
+    <div class="route" data-route="pi" role="tabpanel">
+      <ol class="steps">
+        <li><div><b>Copy two files onto a USB stick</b><span>The DiceOS file and your dice.json (and dice-files.zip, if you made one). Copying files doesn't need an administrator.</span><div style="margin-top:10px"><a class="btn main" href="https://github.com/dpatel7-dev/DiceOS/releases/latest/download/dice-arm64.img.xz">Download DiceOS</a></div></div></li>
+        <li><div><b>Plug everything into the Pi</b><span>The USB stick, a keyboard, a screen, an Ethernet cable to your router, and the microSD card or NVMe drive for DiceOS. Take Home Assistant's card out first.</span></div></li>
+        <li><div><b>Start Network Install</b><span>Switch the Pi on. With nothing to start from, it offers Network Install: hold Shift. It downloads Raspberry Pi Imager and opens it right on the Pi.</span></div></li>
+        <li><div><b>Choose the DiceOS file</b><span>Under Operating System, choose Use custom, and pick the DiceOS file on the USB stick.</span></div></li>
+        <li><div><b>Choose where it goes, and write</b><span>The microSD card or the NVMe drive. Then Write.</span></div></li>
+        <li><div><b>Restart with the USB stick still in</b><span>DiceOS finds dice.json on the stick and sets everything up.</span></div></li>
+      </ol>
+      <div class="aside"><h3>If Use custom isn't there</h3><p>Pick Raspberry Pi OS Lite (64-bit) instead and set your Wi-Fi in Imager's settings. Then follow the last tab with your setup code.</p></div>
+    </div>
+
+    <div class="route" data-route="os" role="tabpanel">
+      <ol class="steps">
+        <li><div><b>Get a setup code</b><span>Press Get a setup code above. It holds everything except your passwords.</span></div></li>
+        <li><div><b>Paste one line into Terminal on the Pi</b><span>It installs DiceOS and takes your settings.</span><div class="cmd"><code id="oneline">curl -fsSL {{origin}}/dice/install.sh | sudo bash</code><button type="button" id="copy1">Copy</button></div></div></li>
+        <li><div><b>Restart</b><span>Type sudo reboot. To take DiceOS off later: sudo /opt/dice/bin/dice-uninstall</span></div></li>
+      </ol>
+      <div class="aside"><h3>What it changes</h3><p>It adds DiceOS in /opt/dice and starts it instead of the usual desktop. Your files stay where they are.</p></div>
+    </div>
+  </div>
+
+  <div class="dev" data-dev="pc">
+    <div class="routes" role="tablist">
+      <button type="button" role="tab" data-r="usb" aria-selected="true">From a USB stick</button>
+      <button type="button" role="tab" data-r="linux" aria-selected="false">Already have Debian or Ubuntu</button>
+    </div>
+
+    <div class="route on" data-route="usb" role="tabpanel">
+      <ol class="steps">
+        <li><div><b>Download DiceOS for PCs</b><span>One file, about a gigabyte and a half: dice-amd64.iso.</span><div style="margin-top:10px"><a class="btn main" href="https://github.com/dpatel7-dev/DiceOS/releases/latest/download/dice-amd64.iso">Download DiceOS for PCs</a></div></div></li>
+        <li><div><b>Write it onto a USB stick</b><span>8 GB or bigger. In Raspberry Pi Imager choose Use custom and pick the file, or use balenaEtcher. Everything on the stick is erased.</span></div></li>
+        <li><div><b>Start the PC from the stick</b><span>Plug it in and switch the PC on. Tap its start-up menu key straight away (often F12, F11, F9 or Esc) and pick the USB stick.</span></div></li>
+        <li><div><b>Try it, or install it</b><span>Pick DiceOS to try it from the stick. Pick Install to put it on the PC's own drive: that erases the drive, and asks for your name and a password.</span></div></li>
+        <li><div><b>Bring your settings</b><span>Put your dice.json (and dice-files.zip, if you made one) on a second USB stick and plug it in too. DiceOS finds it when it starts.</span></div></li>
+      </ol>
+      <div class="aside"><h3>If the PC won't start from the stick</h3><p>Look in its settings (often F2 or Del as it starts) for the start-up order, and put USB first. Some PCs also need Secure Boot turned off.</p></div>
+    </div>
+
+    <div class="route" data-route="linux" role="tabpanel">
+      <ol class="steps">
+        <li><div><b>Get a setup code</b><span>Press Get a setup code above. It holds everything except your passwords.</span></div></li>
+        <li><div><b>Paste one line into Terminal on the PC</b><span>It installs DiceOS and takes your settings. Debian 12 or newer, or Ubuntu 24.04 or newer, 64-bit.</span><div class="cmd"><code id="oneline2">curl -fsSL {{origin}}/dice/install.sh | sudo bash</code><button type="button" id="copy2">Copy</button></div></div></li>
+        <li><div><b>Restart</b><span>Type sudo reboot. To take DiceOS off later: sudo /opt/dice/bin/dice-uninstall</span></div></li>
+      </ol>
+      <div class="aside"><h3>What it changes</h3><p>It adds DiceOS in /opt/dice and starts it instead of the usual desktop. Your files stay where they are.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap family" id="family">
+  <h2>The Dice family</h2>
+  <p class="lede">DiceOS is the operating system. These come with it, and most of them work in your browser too.</p>
+  <div class="fam">
+    <a class="prod" href="#make" data-p="os"><span class="pi"></span><b>DiceOS</b><span>The operating system for your Raspberry Pi or PC, made of pixel worlds: snapping windows, four desktops, the Dice Bar, widgets, and Code for writing your own. This page sets it up.</span><em>Make it yours</em></a>
+    <a class="prod" href="/diceweb/" data-p="web"><span class="pi"></span><b>DiceWeb</b><span>The DiceOS desktop in a browser tab: SereneTab, Axiom, Music, Notes and a pretend Terminal.</span><em>Open DiceWeb</em></a>
+    <a class="prod" href="/diceweb/?start=tv" data-p="tv"><span class="pi"></span><b>DiceTV</b><span>For the TV across the room: your pixel world full screen, the time and today down the side, and below, Live pictures, the news live, and your streaming sites. Works with your TV's remote, an air mouse or a controller.</span><em>Try DiceTV</em></a>
+    <a class="prod" href="/diceweb/?start=home" data-p="home"><span class="pi"></span><b>Dice Home</b><span>For a screen on the wall: a big clock, the weather, today's tasks, and buttons for your Home Assistant lights and switches.</span><em>Try Dice Home</em></a>
+    <a class="prod" href="/diceweb/?open=cloud" data-p="cloud"><span class="pi"></span><b>Dice Cloud</b><span>Your notes, Axiom and more, the same on every computer, item by item. Send a link to the TV with Dice Drop. Locked with your own code before it leaves, so this website can't read it.</span><em>Turn it on</em></a>
+    <a class="prod" href="/dicelink" data-p="link"><span class="pi"></span><b>DiceLink</b><span>Your Dice PC from your laptop, anywhere in the world: a sharp picture with sound, your keyboard and mouse, and it wakes the PC up first. An app on DiceOS, and dicelink in your laptop's Terminal.</span><em>Get dicelink</em></a>
+    <a class="prod" href="/dice/try" data-p="emulator"><span class="pi"></span><b>Dice Emulator</b><span>Start DiceOS with your settings on a pretend Pi or PC, right here, and see what it does with them.</span><em>Open the emulator</em></a>
+  </div>
+</section>
+
+<section class="wrap know">
+  <h2>Good to know</h2>
+  <dl>
+    <div><dt>Which computers</dt><dd>A Raspberry Pi 5 or 4 with a screen (the official touch screens work, and can be turned in Settings), or a 64-bit PC that can start from a USB stick.</dd></div>
+    <div><dt>Home Assistant</dt><dd>Keep it on its own card or drive and it stays exactly as it is. Put its address above for a dashboard button.</dd></div>
+    <div><dt>The password</dt><dd>The user is dice, password dice, until you set one above or in Settings, You.</dd></div>
+    <div><dt>Your passwords</dt><dd>They never leave this computer. After the first start, DiceOS wipes them out of dice.json and renames it dice-applied.json.</dd></div>
+    <div><dt>Trying it first</dt><dd>The <a href="/dice/try">emulator</a> starts DiceOS with your settings on a pretend Pi or PC, right here in the browser, and shows what it did with them.</dd></div>
+    <div><dt>Changing things later</dt><dd>In DiceOS, Settings, This computer: the computer's name, time zone, keyboard, SSH and the rest, or Use a dice.json to take a whole new one. It can save its own as dice.json too, to set up another computer the same way.</dd></div>
+    <div><dt>Switching to your other things</dt><dd>DiceOS can switch the TV or your computer screen to a PlayStation, a cable box or a laptop, and share its keyboard and mouse: <a href="/dice/inputs">Inputs, step by step</a> shows how, with pictures.</dd></div>
+    <div><dt>What does Dice do that other computers don't?</dt><dd>Oops undoes anything you changed, not just typing: a setting, a closed window, a file in the Trash (Super + Z, or "Deuce, undo that"). Lookouts keep watch for you: "tell me when the Knicks game starts", "let me know when it stops raining", "tell me when this page changes". And Show me how: ask "how do I pair headphones?" and Dice opens the right place and lights up the very button to press.</dd></div>
+    <div><dt>Deuce's brain</dt><dd>After installing, Settings, Deuce, Set it up gives Deuce a language model that runs on the computer itself, picked for it (Smart, about 3.4 GB, on a Raspberry Pi 5 with 8 GB; bigger and smarter on a PC). Then Deuce understands whatever you say, keeps up with a conversation, does several things at once, answers questions from the web with its sources and writes things for you. Nothing you say leaves the computer.</dd></div>
+    <div><dt>Traced mode</dt><dd>Turn it on above (or later in Settings, Look) and your world is painted by hand, pixel by pixel, with an ink line round everything and small things going on if you watch: sheep grazing, a train crossing the desert, a frog hopping between lily pads. The desktop's glass gets finer edges, and DiceOS starts up by drawing your world in front of you.</dd></div>
+    <div><dt>Ads</dt><dd>Shield blocks ads, pop-ups and trackers in every website and every app on DiceOS, YouTube's ads included. It's on from the start; Settings, Shield changes it.</dd></div>
+    <div><dt>Just curious?</dt><dd><a href="/diceweb/">DiceWeb</a> is the same thing in your browser: the desktop, Music, Notes, Files and a pretend Terminal.</dd></div>
+  </dl>
+</section>
+<footer><a href="/">Back to the start</a> &nbsp; <a href="/apps">The Terminal apps</a></footer>
+
+<script src="/diceweb/js/art.js"></script>
+<script src="/diceweb/js/catalog.js"></script>
+<script src="/diceweb/js/die3d.js"></script>
+<script src="/diceweb/js/gfx.js"></script>
+<script src="/diceweb/js/scape.js"></script>
+<script src="/diceweb/js/traced.js"></script>
+<script>
+(function () {
+  const G = window.DiceGfx, $ = (s) => document.querySelector(s);
+  const ORIGIN = location.origin;
+  const isNight = () => (typeof djp7Night === 'function' ? djp7Night() : matchMedia('(prefers-color-scheme: dark)').matches);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const WORLDS = { hills: '#7cc4ff', mountains: '#7c9cff', beach: '#ff7a59', city: '#2bc4b2', forest: '#8fd16a', autumn: '#e8913a', desert: '#ef6a1f', garden: '#f5c431', ice: '#9fd3ff', deep: '#d39cf5', meadow: '#d7f07a', pond: '#f6a6b8' };
+  const WORLD_NAMES = { hills: 'Hills', mountains: 'Mountains', beach: 'Beach', city: 'City', forest: 'Forest', autumn: 'Autumn', desert: 'Desert', garden: 'Garden', ice: 'Ice', deep: 'Under the sea', meadow: 'Meadow', pond: 'Pond' };
+
+  // ---- what you've picked ----
+  const lang = navigator.language || 'en-US';
+  const region = (lang.split('-')[1] || 'US').toUpperCase();
+  const KB = [['us', 'English (US)'], ['gb', 'English (UK)'], ['us(dvorak)', 'Dvorak'], ['us(colemak)', 'Colemak'], ['de', 'German'], ['fr', 'French'], ['es', 'Spanish'], ['it', 'Italian'], ['pt', 'Portuguese'], ['br', 'Portuguese (Brazil)'], ['se', 'Swedish'], ['no', 'Norwegian'], ['dk', 'Danish'], ['fi', 'Finnish'], ['ch', 'Swiss'], ['jp', 'Japanese']];
+  const kbGuess = { GB: 'gb', DE: 'de', AT: 'de', FR: 'fr', ES: 'es', IT: 'it', PT: 'pt', BR: 'br', SE: 'se', NO: 'no', DK: 'dk', FI: 'fi', CH: 'ch', JP: 'jp' }[region] || 'us';
+  const cfg = { dice: 1, name: '', computer: '', password: '', wifi: { ssid: '', password: '', country: region, hidden: false }, timezone: (Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'),
+    keyboard: kbGuess, look: 'auto', world: 'hills', buddy: 'cubby', start: 'desktop', boot: 'full', screen: { rotate: 0 }, homeassistant: '', suite: [], ssh: false, updates: true,
+    traced: false, accent: 'auto', text: 'normal', clock: 'auto', units: region === 'US' ? 'f' : 'c', nightlight: 'off', lessMotion: false, sounds: true,
+    tv: { live: '', tuner: '', have: [] }, deuce: { on: true, talk: true }, ambient: { after: 10 }, desk: { snap: true, hotCorner: true, homeIcon: true }, shield: { system: true },
+    apps: [], webapps: [] };
+  // every part of the form that shows what's picked: run again when the set-up tab changes things
+  const syncs = [];
+  try { const saved = JSON.parse(localStorage.getItem('dice-setup') || 'null'); if (saved) { delete saved.password; if (saved.wifi) delete saved.wifi.password; if ('heavenly' in saved) { saved.traced = !!saved.heavenly; delete saved.heavenly; } deep(cfg, saved); } } catch (e) { /* start fresh */ }
+  function deep(a, b) { for (const k in b) { if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) && a[k] && typeof a[k] === 'object') deep(a[k], b[k]); else a[k] = b[k]; } }
+  const get = (k) => k.split('.').reduce((o, x) => (o ? o[x] : undefined), cfg);
+  const set = (k, v) => { const p = k.split('.'); const last = p.pop(); p.reduce((o, x) => o[x], cfg)[last] = v; changed(); };
+  function remember() {
+    const c = JSON.parse(JSON.stringify(cfg)); delete c.password; delete c.wifi.password;
+    try { localStorage.setItem('dice-setup', JSON.stringify(c)); } catch (e) { /* fine */ }
+  }
+
+  // ---- filling in the form ----
+  const country = $('#country');
+  const names = Intl.DisplayNames ? new Intl.DisplayNames([lang], { type: 'region' }) : null;
+  ['US', 'CA', 'GB', 'IE', 'AU', 'NZ', 'IN', 'DE', 'FR', 'ES', 'IT', 'NL', 'BE', 'CH', 'AT', 'SE', 'NO', 'DK', 'FI', 'PL', 'PT', 'BR', 'MX', 'AR', 'CL', 'JP', 'KR', 'CN', 'TW', 'HK', 'SG', 'MY', 'PH', 'ZA', 'NG', 'KE', 'AE', 'SA', 'IL', 'TR', 'GR', 'CZ', 'HU', 'RO', 'UA']
+    .map((c) => [c, names ? names.of(c) : c]).sort((a, b) => a[1].localeCompare(b[1])).forEach(([c, n]) => country.add(new Option(n, c)));
+  if (![...country.options].some((o) => o.value === cfg.wifi.country)) country.add(new Option(cfg.wifi.country, cfg.wifi.country));
+  const tz = $('#tz');
+  (Intl.supportedValuesOf ? Intl.supportedValuesOf('timeZone') : ['UTC', 'America/New_York', 'America/Chicago', 'America/Denver', 'America/Los_Angeles', 'Europe/London', 'Europe/Berlin', 'Asia/Kolkata', 'Asia/Tokyo', 'Australia/Sydney'])
+    .forEach((z) => tz.add(new Option(z.replace(/_/g, ' '), z)));
+  if (![...tz.options].some((o) => o.value === cfg.timezone)) tz.add(new Option(cfg.timezone, cfg.timezone));
+  const kb = $('#kb');
+  KB.forEach(([v, n]) => kb.add(new Option(n, v)));
+  const LIVE = [['', 'None'], ['ytv', 'YouTube TV'], ['hululive', 'Hulu + Live TV'], ['fubo', 'Fubo'], ['directv', 'DirecTV Stream'], ['sling', 'Sling TV'], ['optimum', 'Optimum TV'], ['fios', 'Fios TV'], ['xfinity', 'Xfinity Stream'], ['spectrum', 'Spectrum TV']];
+  LIVE.forEach(([v, n]) => $('#tvlive').add(new Option(n, v)));
+  [['dazn', 'DAZN'], ['espn', 'ESPN'], ['foxone', 'FOX One'], ['peacock', 'Peacock'], ['paramount', 'Paramount+'], ['hbomax', 'HBO Max'], ['prime', 'Prime Video'], ['netflix', 'Netflix'], ['disney', 'Disney+'], ['hulu', 'Hulu'], ['apple', 'Apple TV'], ['nba', 'NBA League Pass'], ['nfl', 'NFL+'], ['mlb', 'MLB.TV']].forEach(([id, n]) => {
+    const l = document.createElement('label');
+    l.innerHTML = '<input type="checkbox">';
+    l.appendChild(document.createTextNode(n));
+    const box = l.querySelector('input');
+    box.checked = cfg.tv.have.includes(id);
+    syncs.push(() => { box.checked = (cfg.tv.have || []).includes(id); });
+    box.addEventListener('change', () => { cfg.tv.have = cfg.tv.have.filter((x) => x !== id).concat(box.checked ? [id] : []); changed(); });
+    $('#tvhave').appendChild(l);
+  });
+  const acc = $('#accent');
+  ['auto', '#ff707a', '#f5a623', '#f5c431', '#8fd16a', '#2bc4b2', '#3a9be8', '#7c9cff', '#d39cf5', '#ff7ac8'].forEach((c) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.dataset.v = c; b.setAttribute('aria-label', c === 'auto' ? 'Auto' : c);
+    if (c === 'auto') { b.className = 'auto'; b.textContent = 'Auto'; } else b.style.setProperty('--sw', c);
+    b.addEventListener('click', () => { set('accent', c); markAcc(); });
+    acc.appendChild(b);
+  });
+  const markAcc = () => acc.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === cfg.accent)));
+  markAcc(); syncs.push(markAcc);
+  document.querySelectorAll('[data-k]').forEach((el) => {
+    const k = el.dataset.k;
+    const show = () => { const v = get(k); if (el.type === 'checkbox') el.checked = !!v; else if (document.activeElement !== el && el.type !== 'password') el.value = v == null ? '' : v; };
+    show(); syncs.push(show);
+    if (el.type === 'password') el.value = get(k) || '';
+    el.addEventListener(el.tagName === 'SELECT' || el.type === 'checkbox' ? 'change' : 'input', () => set(k, el.type === 'checkbox' ? el.checked : el.value));
+  });
+  $('[data-k="computer"]').addEventListener('input', (e) => { e.target.dataset.touched = '1'; });
+  document.querySelectorAll('[data-show]').forEach((b) => b.addEventListener('click', () => { const i = b.previousElementSibling; i.type = i.type === 'password' ? 'text' : 'password'; b.textContent = i.type === 'password' ? 'Show' : 'Hide'; }));
+  document.querySelectorAll('[data-seg]').forEach((seg) => {
+    const k = seg.dataset.seg;
+    const mark = () => seg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v) === String(get(k))));
+    seg.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { set(k, /^\d+$/.test(b.dataset.v) ? +b.dataset.v : b.dataset.v); mark(); }));
+    mark(); syncs.push(mark);
+  });
+  // pictures
+  const buddies = $('#buddies');
+  ['cubby'].concat(Object.keys(ART.mascots)).forEach((id) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.title = id === 'cubby' ? 'The die' : ART.mascots[id].name; b.setAttribute('aria-label', b.title);
+    b.appendChild(G.face(id, 58, G.hexA(G.colourOf(id), 0.25)));
+    b.addEventListener('click', () => { set('buddy', id); marks(); });
+    b.dataset.id = id;
+    buddies.appendChild(b);
+  });
+  // worlds
+  const worlds = $('#worlds');
+  function drawWorlds() {
+    worlds.innerHTML = '';
+    Object.keys(WORLDS).forEach((w) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.title = WORLD_NAMES[w]; b.setAttribute('aria-label', WORLD_NAMES[w]); b.dataset.id = w;
+      const c = G.cover({ id: 'pick-' + w, land: w, c: WORLDS[w], who: null }, 'square', previewNight());
+      const cv = document.createElement('canvas'); cv.width = c.width; cv.height = c.height; cv.getContext('2d').drawImage(c, 0, 0);
+      b.appendChild(cv);
+      b.addEventListener('click', () => { set('world', w); marks(); });
+      worlds.appendChild(b);
+    });
+    marks();
+  }
+  function marks() {
+    buddies.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === cfg.buddy));
+    worlds.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === cfg.world));
+  }
+  // Terminal apps
+  const suite = $('#suite');
+  CATALOG.suite.filter((a) => a.id !== 'pca').forEach((a) => {
+    const l = document.createElement('label');
+    l.innerHTML = '<input type="checkbox"><i></i>';
+    l.querySelector('i').style.background = a.c;
+    l.appendChild(document.createTextNode(a.name));
+    l.title = a.blurb;
+    const box = l.querySelector('input');
+    box.checked = cfg.suite.includes(a.id);
+    syncs.push(() => { box.checked = (cfg.suite || []).includes(a.id); });
+    box.addEventListener('change', () => { cfg.suite = cfg.suite.filter((x) => x !== a.id).concat(box.checked ? [a.id] : []); changed(); });
+    suite.appendChild(l);
+  });
+  syncs.push(marks);
+
+  // ---- apps to install, from Flathub (the Store's suggestions, and any other by its ID) ----
+  const APP_ID = /^[A-Za-z][\w-]*(\.[\w-]+){2,}$/;
+  const PC_ONLY = ['com.valvesoftware.Steam', 'com.spotify.Client', 'com.discordapp.Discord'];
+  const KNOWN_APPS = {};
+  (CATALOG.flathub || []).forEach(([, list]) => list.forEach(([id, name, blurb]) => { KNOWN_APPS[id] = { name, blurb }; }));
+  const COLS = ['#ff707a', '#f5a623', '#8fd16a', '#2bc4b2', '#3a9be8', '#7c6cf0', '#d39cf5', '#ef6a8a'];
+  const colOf = (s) => { let x = 0; for (const ch of s) x = (x * 31 + ch.charCodeAt(0)) >>> 0; return COLS[x % COLS.length]; };
+  function paintApps() {
+    const box = $('#flathub');
+    box.innerHTML = '';
+    if (!Array.isArray(cfg.apps)) cfg.apps = [];
+    Object.keys(KNOWN_APPS).concat(cfg.apps.filter((id) => !KNOWN_APPS[id])).forEach((id) => {
+      const known = KNOWN_APPS[id], l = document.createElement('label');
+      l.innerHTML = '<input type="checkbox"><i></i>';
+      l.querySelector('i').style.background = colOf(id);
+      l.appendChild(document.createTextNode(known ? known.name : id.split('.').pop()));
+      if (PC_ONLY.includes(id)) { const s = document.createElement('small'); s.textContent = 'PC'; s.title = 'Flathub only has it for PCs'; l.appendChild(s); }
+      l.title = known ? known.blurb : id;
+      const box2 = l.querySelector('input');
+      box2.checked = cfg.apps.includes(id);
+      box2.addEventListener('change', () => { cfg.apps = cfg.apps.filter((x) => x !== id).concat(box2.checked ? [id] : []); changed(); });
+      box.appendChild(l);
+    });
+  }
+  syncs.push(paintApps);
+  $('#fhadd').addEventListener('click', () => {
+    const inp = $('#fhid'), id = inp.value.trim().replace(/^https?:\/\/flathub\.org\/(?:[a-z-]+\/)?apps\/(?:details\/)?/i, '').replace(/[/?#].*$/, '');
+    if (!APP_ID.test(id)) { inp.setCustomValidity('That isn\'t a Flathub ID. They look like org.mozilla.Thunderbird'); inp.reportValidity(); inp.oninput = () => inp.setCustomValidity(''); return; }
+    if (!cfg.apps.includes(id)) cfg.apps = cfg.apps.concat([id]);
+    inp.value = ''; paintApps(); changed();
+  });
+  // ---- websites as apps ----
+  function paintWeb() {
+    const box = $('#webapps');
+    box.innerHTML = '';
+    if (!Array.isArray(cfg.webapps)) cfg.webapps = [];
+    cfg.webapps.forEach((w, i) => {
+      const r = document.createElement('div');
+      r.className = 'row';
+      r.innerHTML = '<i></i><b></b><span></span><button type="button" aria-label="Take it off">\u00d7</button>';
+      r.querySelector('i').style.background = colOf(w.url);
+      r.querySelector('b').textContent = w.name; r.querySelector('span').textContent = w.url.replace(/^https?:\/\//, '');
+      r.querySelector('button').onclick = () => { cfg.webapps.splice(i, 1); paintWeb(); changed(); };
+      box.appendChild(r);
+    });
+  }
+  syncs.push(paintWeb);
+  $('#waadd').addEventListener('click', () => {
+    const nm = $('#waname'), ur = $('#waurl');
+    let u;
+    try { u = new URL(/^https?:\/\//i.test(ur.value.trim()) ? ur.value.trim() : 'https://' + ur.value.trim()); } catch (e) { u = null; }
+    if (!u || !u.hostname.includes('.')) { ur.setCustomValidity('Type a web address, like example.com'); ur.reportValidity(); ur.oninput = () => ur.setCustomValidity(''); return; }
+    const name = nm.value.trim().slice(0, 40) || u.hostname.replace(/^www\./, '').split('.')[0].replace(/^./, (c) => c.toUpperCase());
+    cfg.webapps = cfg.webapps.filter((w) => w.url !== u.href).concat([{ name, url: u.href }]).slice(0, 40);
+    nm.value = ''; ur.value = ''; paintWeb(); changed();
+  });
+
+  // ---- your home screens: arranged on a version of DiceOS in another tab (diceweb/?setup=1) ----
+  const NAMES = {};
+  CATALOG.builtins.forEach((a) => { NAMES[a.id] = a.name; });
+  const WIDGETS = { clock: 'Clock', weather: 'Weather', due: 'Axiom', music: 'Music', sticky: 'Sticky note', calendar: 'Calendar', reminders: 'Reminders', world: 'World clock', timer: 'Timer', countdown: 'Countdown', shield: 'Shield', week: 'Screen time', modes: 'Modes', deuce: 'Ask Deuce', system: 'This computer' };
+  const DOCK = ['files', 'browser', 'terminal', 'notes', 'hum', 'gossip', 'store', 'settings'];
+  function paintLayout() {
+    const L = cfg.layout || {}, box = $('#layout');
+    const line = (ids) => ids.map((id) => NAMES[id] || id).join(', ');
+    const rows = [['The dock', L.dock ? line(L.dock) : 'As usual: ' + line(DOCK)], ['DiceTV\'s Home', L.tv ? line(L.tv) : 'As usual: your favourites first'], ['The Dice menu', L.menu ? line(L.menu) : 'As usual'],
+      ['Widgets', L.widgets ? (L.widgets.length ? L.widgets.map((w) => WIDGETS[w.type] || w.type).join(', ') : 'None') : 'As usual: Clock, Weather, Axiom']];
+    box.innerHTML = '';
+    rows.forEach(([t, d]) => { const r = document.createElement('div'); r.innerHTML = '<dt></dt><dd></dd>'; r.querySelector('dt').textContent = t; r.querySelector('dd').textContent = d; box.appendChild(r); });
+    $('#unarrange').hidden = !cfg.layout;
+  }
+  syncs.push(paintLayout);
+  let setupTab = null;
+  $('#arrange').addEventListener('click', () => {
+    remember();
+    // its own tab, so this page (and any passwords you've typed, which are only kept here) stays as it is
+    if (setupTab && !setupTab.closed) { setupTab.focus(); return; }
+    setupTab = window.open('/diceweb/?setup=1', 'dice-setup');
+    if (!setupTab) location.href = '/diceweb/?setup=1';
+  });
+  $('#unarrange').addEventListener('click', () => { delete cfg.layout; paintLayout(); changed(); });
+  // the set-up tab writes to the same place this page keeps your settings: take what it changed
+  addEventListener('storage', (e) => {
+    if (e.key !== 'dice-setup' || !e.newValue) return;
+    let s;
+    try { s = JSON.parse(e.newValue); } catch (err) { return; }
+    if (!s || typeof s !== 'object') return;
+    const pw = cfg.password, wpw = cfg.wifi.password;
+    delete s.password; if (s.wifi) delete s.wifi.password;
+    deep(cfg, s);
+    cfg.layout = s.layout; cfg.apps = Array.isArray(s.apps) ? s.apps : []; cfg.webapps = Array.isArray(s.webapps) ? s.webapps : [];
+    cfg.password = pw; cfg.wifi.password = wpw;
+    syncs.forEach((f) => f());
+    clearTimeout(changed.t); changed.t = setTimeout(preview, 60);
+  });
+
+  // ---- your files: packed into dice-files.zip here, never uploaded ----
+  const picked = []; // { path (in your home folder), file }
+  const JUNK = /(^|\/)(\.DS_Store|Thumbs\.db|desktop\.ini|__MACOSX)(\/|$)/i;
+  const KIND = [[/\.(jpe?g|png|gif|webp|heic|heif|bmp|tiff?|svg|avif)$/i, 'Pictures'], [/\.(mp3|m4a|flac|wav|ogg|opus|aac|wma|aiff?)$/i, 'Music'], [/\.(mp4|mkv|mov|webm|avi|m4v|wmv|mpe?g)$/i, 'Videos']];
+  const safe = (p) => p.split('/').map((x) => x.replace(/[\u0000-\u001f<>:"\\|?*]/g, '_').replace(/^\.+$/, '_').slice(0, 120)).filter(Boolean).join('/');
+  const size = (n) => (n >= 1e9 ? (n / 1e9).toFixed(1) + ' GB' : n >= 1e6 ? Math.round(n / 1e6) + ' MB' : n >= 1e3 ? Math.round(n / 1e3) + ' KB' : n + ' bytes');
+  function addFiles(list, folder) {
+    [...list].forEach((f) => {
+      const rel = folder ? (f.webkitRelativePath || f.name) : (KIND.find(([re]) => re.test(f.name)) || [0, 'Documents'])[1] + '/' + f.name;
+      if (JUNK.test(rel)) return;
+      const path = safe(rel);
+      if (!path || picked.length >= 60000) return;
+      const i = picked.findIndex((x) => x.path === path);
+      if (i >= 0) picked[i].file = f; else picked.push({ path, file: f });
+    });
+    paintFiles();
+  }
+  function paintFiles() {
+    // grouped by what's at the top of your home folder: Photos (120 files), Pictures/beach.jpg…
+    const groups = new Map();
+    picked.forEach((x) => {
+      const top = x.path.split('/')[0], loose = ['Pictures', 'Music', 'Videos', 'Documents'].includes(top) && x.path.split('/').length === 2;
+      const key = loose ? x.path : top;
+      const g = groups.get(key) || { key, n: 0, bytes: 0, loose };
+      g.n++; g.bytes += x.file.size; groups.set(key, g);
+    });
+    const box = $('#files');
+    box.innerHTML = '';
+    groups.forEach((g) => {
+      const r = document.createElement('div');
+      r.className = 'row';
+      r.innerHTML = '<b></b><span></span><button type="button" aria-label="Take it off">\u00d7</button>';
+      r.querySelector('b').textContent = g.loose ? g.key.split('/')[1] : g.key + '/';
+      r.querySelector('span').textContent = (g.loose ? 'Into ' + g.key.split('/')[0] + ', ' : g.n + ' file' + (g.n === 1 ? '' : 's') + ', ') + size(g.bytes);
+      r.querySelector('button').onclick = () => { for (let i = picked.length - 1; i >= 0; i--) if (g.loose ? picked[i].path === g.key : picked[i].path.split('/')[0] === g.key) picked.splice(i, 1); paintFiles(); };
+      box.appendChild(r);
+    });
+    const bytes = picked.reduce((n, x) => n + x.file.size, 0), tot = $('#filetotal');
+    tot.hidden = !picked.length;
+    tot.classList.toggle('over', bytes > 400e6);
+    tot.textContent = picked.length + ' file' + (picked.length === 1 ? '' : 's') + ', ' + size(bytes) + (bytes > 3.9e9 ? '. That\'s too much for one zip: take some off.' : bytes > 400e6 ? '. That\'s more than fits on a Pi card\'s bootfs drive: put dice.json and dice-files.zip on a USB stick instead.' : '');
+    $('#zipbox').hidden = $('#ziphint').hidden = !picked.length;
+  }
+  $('#addfiles').addEventListener('click', () => $('#filepick').click());
+  $('#addfolder').addEventListener('click', () => $('#folderpick').click());
+  $('#filepick').addEventListener('change', (e) => { addFiles(e.target.files, false); e.target.value = ''; });
+  $('#folderpick').addEventListener('change', (e) => { addFiles(e.target.files, true); e.target.value = ''; });
+  // a zip with no squashing (pictures, songs and films are squashed already): each file's CRC, then the file itself
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  async function crcOf(file, tick) {
+    let c = 0xFFFFFFFF;
+    const rd = file.stream().getReader();
+    for (;;) {
+      const { done, value } = await rd.read();
+      if (done) break;
+      for (let i = 0; i < value.length; i++) c = CRC[(c ^ value[i]) & 0xFF] ^ (c >>> 8);
+      tick(value.length);
+    }
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+  async function zipOf(list, progress) {
+    const enc = new TextEncoder(), parts = [], dir = [], total = list.reduce((n, x) => n + x.file.size, 0) || 1;
+    let off = 0, done = 0;
+    for (const x of list) {
+      const name = enc.encode(x.path), n = x.file.size, crc = await crcOf(x.file, (b) => { done += b; progress(done / total); });
+      const d = new Date(x.file.lastModified || Date.now());
+      const tm = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), dt = ((Math.max(1980, d.getFullYear()) - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+      const lh = new DataView(new ArrayBuffer(30));
+      [[0, 0x04034b50, 4], [4, 20, 2], [6, 0x0800, 2], [8, 0, 2], [10, tm, 2], [12, dt, 2], [14, crc, 4], [18, n, 4], [22, n, 4], [26, name.length, 2], [28, 0, 2]].forEach(([at, v, w]) => (w === 4 ? lh.setUint32(at, v, true) : lh.setUint16(at, v, true)));
+      parts.push(lh.buffer, name, x.file);
+      const ch = new DataView(new ArrayBuffer(46));
+      [[0, 0x02014b50, 4], [4, 0x0314, 2], [6, 20, 2], [8, 0x0800, 2], [10, 0, 2], [12, tm, 2], [14, dt, 2], [16, crc, 4], [20, n, 4], [24, n, 4], [28, name.length, 2], [30, 0, 2], [32, 0, 2], [34, 0, 2], [36, 0, 2], [38, 0x81A40000, 4], [42, off, 4]]
+        .forEach(([at, v, w]) => (w === 4 ? ch.setUint32(at, v >>> 0, true) : ch.setUint16(at, v, true)));
+      dir.push(ch.buffer, name);
+      off += 30 + name.length + n;
+    }
+    const dirSize = dir.reduce((s, p) => s + p.byteLength, 0), end = new DataView(new ArrayBuffer(22));
+    [[0, 0x06054b50, 4], [8, list.length, 2], [10, list.length, 2], [12, dirSize, 4], [16, off, 4]].forEach(([at, v, w]) => (w === 4 ? end.setUint32(at, v, true) : end.setUint16(at, v, true)));
+    return new Blob(parts.concat(dir, [end.buffer]), { type: 'application/zip' });
+  }
+  $('#savezip').addEventListener('click', async () => {
+    const btn = $('#savezip'), bytes = picked.reduce((n, x) => n + x.file.size, 0);
+    if (!picked.length || bytes > 3.9e9 || btn.disabled) return;
+    btn.disabled = true;
+    try {
+      const blob = await zipOf(picked, (f) => { btn.textContent = 'Packing your files… ' + Math.floor(f * 100) + '%'; });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'dice-files.zip'; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      btn.textContent = 'Saved. Put it next to dice.json';
+    } catch (e) { btn.textContent = 'A file couldn\'t be read. Take it off and try again'; }
+    btn.disabled = false;
+    setTimeout(() => { btn.textContent = 'Save dice-files.zip'; }, 4000);
+  });
+
+  // ---- the preview ----
+  const previewNight = () => (cfg.look === 'night' ? true : cfg.look === 'day' ? false : isNight());
+  let world = null, wallKey = '', lastDraw = 0;
+  const wall = $('#wall'), wg = wall.getContext('2d');
+  function paintWall(now, force) {
+    const r = wall.getBoundingClientRect();
+    // the same calm landscape DiceOS draws behind its desktop
+    const cell = Math.max(2, Math.round(r.width / 220));
+    const W = Math.max(60, Math.round(r.width / cell)), H = Math.max(36, Math.round(r.height / cell));
+    const key = cfg.world + previewNight() + W + 'x' + H + !!cfg.traced;
+    if (key !== wallKey) { wallKey = key; wall.width = W; wall.height = H; world = new G.Scape({ world: cfg.world, night: previewNight(), W, H, seed: 'desk', traced: !!cfg.traced }); force = true; }
+    if (!force && now - lastDraw < 60) return;
+    lastDraw = now;
+    world.draw(wg, now / 1000, still);
+  }
+  function preview() {
+    const night = previewNight();
+    $('#screen').dataset.look = night ? 'dark' : 'light';
+    const face = $('#pv-face').getContext('2d');
+    face.clearRect(0, 0, 40, 40); face.drawImage(G.face(cfg.buddy, 40, G.hexA(G.colourOf(cfg.buddy), 0.3)), 0, 0);
+    $('#pv-hi').textContent = cfg.name ? 'Hi, ' + cfg.name : 'Hi there';
+    $('#pv-host').textContent = (cfg.computer || 'dice') + '.local';
+    $('#pv-wifi').textContent = cfg.wifi.ssid ? 'On ' + cfg.wifi.ssid : 'No Wi-Fi yet';
+    const shelf = $('#pv-shelf');
+    shelf.innerHTML = '';
+    ((cfg.layout && cfg.layout.dock) || DOCK).slice(0, 9).forEach((id) => { const i = document.createElement('i'); i.style.background = 'url(' + G.appIcon(id, 24).toDataURL() + ') center / cover'; shelf.appendChild(i); });
+    $('#pv-wf').textContent = cfg.wifi.ssid ? '▂▄▆' : '';
+    $('#pv-time').textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M/i, '');
+    document.body.style.setProperty('--c', WORLDS[cfg.world]);
+    paintWall(performance.now(), true);
+  }
+  // the little screen is light or dark on its own, whatever this page is
+  const sty = document.createElement('style');
+  sty.textContent = '#screen[data-look=light]{--glass:rgba(255,255,255,.7);--ink:#141416;--muted:#5f5f69;color:#141416}#screen[data-look=dark]{--glass:rgba(30,30,36,.66);--ink:#f3f3f5;--muted:#a3a3ad;color:#f3f3f5}';
+  document.head.appendChild(sty);
+
+  // ---- checks ----
+  function problems() {
+    const out = [];
+    if (cfg.computer && !/^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/.test(cfg.computer)) out.push('The computer\'s name can only have small letters, numbers and dashes.');
+    if (cfg.password && cfg.password.length < 4) out.push('Make the password at least 4 characters.');
+    if (cfg.wifi.ssid && cfg.wifi.password && cfg.wifi.password.length < 8) out.push('Wi-Fi passwords are at least 8 characters. Check it.');
+    if (cfg.homeassistant && !/^https?:\/\//.test(cfg.homeassistant)) out.push('Home Assistant\'s address should start with http:// or https://');
+    return out;
+  }
+  function changed() {
+    const comp = $('[data-k="computer"]');
+    if (!comp.dataset.touched && cfg.name) { cfg.computer = (cfg.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'dice').slice(0, 30) + '-pi'; comp.value = cfg.computer; }
+    const ssh = $('#ssh');
+    ssh.disabled = !cfg.password;
+    if (!cfg.password && cfg.ssh) { cfg.ssh = false; ssh.checked = false; }
+    const p = problems();
+    $('#warn').hidden = !p.length; $('#warn').textContent = p.join(' ');
+    remember();
+    clearTimeout(changed.t); changed.t = setTimeout(preview, 60);
+  }
+
+  // ---- what you take away ----
+  function clean(withSecrets) {
+    const c = JSON.parse(JSON.stringify(cfg));
+    if (!withSecrets) { delete c.password; delete c.wifi.password; }
+    if (!c.password) delete c.password;
+    if (!c.wifi.ssid) delete c.wifi;
+    for (const k of ['name', 'computer', 'homeassistant']) if (!c[k]) delete c[k];
+    // as DiceOS reads them
+    c.looks = c.traced ? 'traced' : 'normal'; delete c.traced;
+    c.motion = c.lessMotion ? 'less' : 'full'; delete c.lessMotion;
+    c.ambient = { after: +c.ambient.after };
+    if (!c.tv.live) c.tv.live = null;
+    if (!c.apps || !c.apps.length) delete c.apps;
+    if (!c.webapps || !c.webapps.length) delete c.webapps;
+    if (!c.layout) delete c.layout;
+    if (picked.length) c.files = 'dice-files.zip';
+    return c;
+  }
+  // the emulator reads what you've picked from this browser; passwords stay here, it's only told whether you typed them
+  $('#try').addEventListener('click', () => {
+    remember();
+    try { sessionStorage.setItem('dice-emu-flags', JSON.stringify({ password: !!cfg.password, wifiPassword: !!(cfg.wifi && cfg.wifi.password) })); } catch (e) { /* fine */ }
+    location.href = '/dice/try';
+  });
+  $('#save').addEventListener('click', () => {
+    const p = problems();
+    if (p.length) { $('#warn').hidden = false; $('#warn').textContent = p.join(' '); $('#warn').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+    const blob = new Blob([JSON.stringify(clean(true), null, 2) + '\n'], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'dice.json'; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    $('#save').textContent = 'Saved. Next: put it on a card';
+    setTimeout(() => { $('#save').textContent = 'Save dice.json'; }, 3200);
+  });
+  $('#getcode').addEventListener('click', () => {
+    const btn = $('#getcode');
+    btn.disabled = true; btn.textContent = 'Getting a code…';
+    const c = clean(false);
+    delete c.files; // your files never leave this computer: only dice-files.zip carries them
+    if (JSON.stringify(c).length > 8000 && c.layout) delete c.layout.widgets;
+    fetch('/dice/setup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(c) })
+      .then((r) => r.json()).then((r) => {
+        if (!r.code) throw new Error(r.error || 'no code');
+        $('#code').classList.add('on'); $('#code-v').textContent = r.code;
+        $('#oneline').textContent = 'curl -fsSL ' + ORIGIN + '/dice/install.sh | sudo bash -s -- ' + r.code;
+        btn.textContent = 'Get a new code';
+      }).catch(() => { btn.textContent = 'That didn\'t work. Try again'; })
+      .finally(() => { btn.disabled = false; });
+  });
+  $('#copy1').addEventListener('click', () => { navigator.clipboard.writeText($('#oneline').textContent).then(() => { $('#copy1').textContent = 'Copied'; setTimeout(() => { $('#copy1').textContent = 'Copy'; }, 1400); }); });
+  $('#copy2').addEventListener('click', () => { navigator.clipboard.writeText($('#oneline2').textContent).then(() => { $('#copy2').textContent = 'Copied'; setTimeout(() => { $('#copy2').textContent = 'Copy'; }, 1400); }); });
+  document.querySelectorAll('.routes button').forEach((b) => b.addEventListener('click', () => {
+    const box = b.closest('.dev');
+    box.querySelectorAll('.routes button').forEach((x) => x.setAttribute('aria-selected', x === b));
+    box.querySelectorAll('.route').forEach((r) => r.classList.toggle('on', r.dataset.route === b.dataset.r));
+  }));
+  // Raspberry Pi or PC: guessed from this computer, and remembered
+  function pickDev(d) {
+    document.querySelectorAll('.devices button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.dev === d)));
+    document.querySelectorAll('.dev').forEach((x) => x.classList.toggle('on', x.dataset.dev === d));
+    try { localStorage.setItem('dice-dev', d); } catch (e) { /* fine */ }
+  }
+  document.querySelectorAll('.devices button').forEach((b) => b.addEventListener('click', () => pickDev(b.dataset.dev)));
+  pickDev((() => { try { return localStorage.getItem('dice-dev'); } catch (e) { return null; } })() || 'pi');
+
+
+  // the Dice family's marks
+  document.querySelectorAll('.prod').forEach((a) => a.querySelector('.pi').appendChild(G.productIcon(a.dataset.p, 52)));
+
+  // the die by the name, and as the tab's icon
+  (function () {
+    const logo = G.die(32, null, { key: 'logo', outline: isNight() ? [60, 60, 70] : null });
+    $('#logo').getContext('2d').drawImage(logo, 0, 0);
+    try { const l = document.querySelector('link[rel=icon]') || document.head.appendChild(Object.assign(document.createElement('link'), { rel: 'icon' })); l.href = logo.toDataURL('image/png'); } catch (e) { /* keep the usual icon */ }
+  })();
+
+  drawWorlds();
+  paintApps(); paintWeb(); paintLayout();
+  changed();
+  preview();
+  const loop = (now) => {
+    paintWall(now);
+    requestAnimationFrame(loop);
+  };
+  if (!still) requestAnimationFrame(loop);
+  setInterval(() => { $('#pv-time').textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M/i, ''); }, 30000);
+})();
+</script>
+<script src="/diceweb/js/diegl.js"></script>
+<script>
+// The story at the top: a plain old web page that slides away, the die (turn it with the pointer),
+// then scrolling opens it into everything DiceOS is made of and everything it does, and closes it.
+(function () {
+  'use strict';
+  const G = window.DiceGfx, $ = (id) => document.getElementById(id);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const story = $('story'), pin = $('pin'), plain = $('plain'), canvas = $('die'), dotsEl = $('dots');
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const seg = (x, a, b) => clamp((x - a) / (b - a), 0, 1);
+  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const outE = (t) => 1 - Math.pow(1 - t, 3);
+
+  // ---- the plain old page ----
+  $('pl-date').textContent = new Date().toLocaleDateString('en-US');
+  $('pl-form').addEventListener('submit', (e) => { e.preventDefault(); scrollTo({ top: story.offsetTop + innerHeight * 1.2, behavior: still ? 'auto' : 'smooth' }); });
+
+  // ---- what DiceOS is made of, from the computer up (the same colours as the die's core) ----
+  const LAYERS = [
+    ['Your computer', '#f06b1f', 'desktop', 'A Raspberry Pi 5 or 4, or a 64-bit PC. It starts from a microSD card, an NVMe drive or a USB stick.'],
+    ['Linux', '#e5544a', 'box', 'Debian underneath (Raspberry Pi OS on a Pi): the drivers, Wi-Fi, Bluetooth and sound.'],
+    ['diced', '#f5c431', 'gear', 'DiceOS\'s helper. It does the real things: Wi-Fi, sound, files, power, updates, and apps from Flathub.'],
+    ['The screen', '#8fd16a', 'bright', 'Drawn by the graphics chip, so it moves smoothly. On a 4K TV a Pi draws at 1080p, and the TV makes it big.'],
+    ['DiceWeb', '#2bc4b2', 'die', 'The desktop and DiceTV: windows that snap, four desktops, the dock, widgets and the Dice Bar.'],
+    ['Shield', '#3a9be8', 'shield', 'No ads, pop-ups or trackers, in every website and every app. YouTube\'s too.'],
+    ['Deuce', '#4b7bec', 'spark', 'Ask anything, or tell it what to do. It listens and thinks on the computer itself.'],
+    ['DiceLink', '#d39cf5', 'link', 'Your Dice PC on your laptop, from anywhere. Ring its doorbell and it wakes up.'],
+    ['Dice Cloud', '#ff707a', 'cloud', 'Notes, Axiom and more, the same on every computer, locked with your own code.'],
+  ];
+  // ---- and everything it does ----
+  const FEATURES = [
+    ['app', 'browser', 'SereneTab', 'The web, with its tabs down the side'], ['app', 'store', 'Store', 'Apps from Flathub, in one click'],
+    ['app', 'terminal', 'Terminal', 'A real one, and Dhruv\'s apps'], ['glyph', 'loop', 'Oops', 'Undo anything: a setting, a window, a file', '#ef5f74'],
+    ['app', 'files', 'Files', 'Your files, the Trash, USB sticks'], ['glyph', 'search', 'Dice Bar', 'Ctrl + Space: apps, sums, timers', '#5a6cf0'],
+    ['app', 'music', 'Music', 'Your songs, playing everywhere'], ['glyph', 'tv', 'DiceTV', 'Your world, full screen, for the sofa', '#7a4fd8'],
+    ['app', 'notes', 'Notes', 'Notes that follow you round'], ['glyph', 'desktop', 'Four desktops', 'Room for everything you\'re doing', '#2f9e6e'],
+    ['app', 'calendar', 'Axiom', 'Classes, homework, what\'s due'], ['glyph', 'bell', 'Lookouts', 'Keeps watch, and tells you when', '#e9a23b'],
+    ['app', 'weather', 'Weather', 'Today, the hours, the week'], ['glyph', 'home', 'Dice Home', 'A clock and your lights, on the wall', '#2f9e6e'],
+    ['app', 'channels', 'Live TV', 'Antenna channels, and the news live'], ['glyph', 'pad', 'Controllers', 'Xbox, PlayStation and Switch pads', '#3f6fd6'],
+    ['app', 'gaming', 'Dice Gaming', 'Games from your own PC, streamed'], ['glyph', 'spark', 'Traced mode', 'Your world, painted by hand', '#c99a10'],
+    ['app', 'photos', 'Photos', 'Your pictures, in albums'], ['glyph', 'warm', 'Night light', 'Warmer colours in the evening', '#ef6a1f'],
+    ['app', 'sketch', 'Sketch', 'Draw, pixel by pixel'], ['glyph', 'chart', 'Smooth', 'Full speed, even on a Raspberry Pi', '#3a9d68'],
+    ['app', 'code', 'Code', 'Write your own apps for Dice'], ['glyph', 'link', 'Dice Drop', 'Send a link to the TV', '#4f7fe0'],
+    ['app', 'inputs', 'Inputs', 'Switch the TV to your PlayStation'], ['glyph', 'friends', 'gossip', 'Chat with friends, in the Terminal', '#d45d9a'],
+    ['app', 'clock', 'Clock', 'Alarms, timers, the world\'s time'], ['glyph', 'keys', 'Shortcuts', 'A key for everything you do', '#66789c'],
+    ['app', 'calculator', 'Calculator', 'Sums, units and money'], ['app', 'settings', 'Settings', 'Everything, in plain words'],
+  ];
+  const stack = $('stack'), ring = $('ring');
+  const glyphImg = (name, scale) => { const i = G.icon(name, '#ffffff', null, scale); const img = new Image(); img.src = i.url; img.alt = ''; return img; };
+  const plates = LAYERS.map(([name, c, icon, line], i) => {
+    const el = document.createElement('div');
+    el.className = 'plate';
+    el.style.setProperty('--pc', c);
+    el.appendChild(glyphImg(icon, 6));
+    const tag = document.createElement('div');
+    tag.className = 'tag';
+    tag.innerHTML = '<b></b><span></span>';
+    tag.querySelector('b').textContent = name; tag.querySelector('span').textContent = line;
+    el.appendChild(tag);
+    stack.appendChild(el);
+    return { el, tag, i };
+  });
+  const cards = FEATURES.map(([kind, id, name, line, c], i) => {
+    const el = document.createElement('div');
+    el.className = 'fcard';
+    if (kind === 'app') el.appendChild(G.appIconEl(id, 52));
+    else { const t = document.createElement('div'); t.className = 'gtile'; t.style.background = 'linear-gradient(180deg, color-mix(in srgb, ' + c + ' 84%, #fff), ' + c + ')'; t.appendChild(glyphImg(id, 3)); el.appendChild(t); }
+    const b = document.createElement('b'); b.textContent = name;
+    const sp = document.createElement('span'); sp.textContent = line;
+    el.append(b, sp);
+    ring.appendChild(el);
+    return { el, i };
+  });
+  $('c-ring-n').textContent = FEATURES.length + ' things, all of them inside the first time you switch it on.';
+
+  // ---- the die ----
+  let die = window.DiceGL ? DiceGL.create(canvas, { still, maxDpr: 1.5 }) : null;
+  if (!die) {
+    // no WebGL: the pixel-art die, still and smaller (the rest of the story works the same)
+    pin.classList.add('st-fallback');
+    const g = canvas.getContext('2d');
+    die = { explode: 0, core: 0, zoom: 1, shift: [0, 0], extra: [0, 0, 0, 1], spin: [0, 0], set(o) { Object.assign(die, o); }, drag() {}, release() {},
+      project: () => [canvas.clientWidth / 2 + die.shift[0], canvas.clientHeight / 2 + die.shift[1]],
+      frame() {
+        const w = canvas.clientWidth, h = canvas.clientHeight;
+        if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+        g.clearRect(0, 0, w, h);
+        const n = Math.round(Math.min(w, h) * 0.32 * die.zoom / 64) * 64 || 64, img = G.die(64, null, { key: 'story' });
+        g.imageSmoothingEnabled = false;
+        g.globalAlpha = 1 - clamp(die.explode, 0, 1);
+        g.drawImage(img, Math.round((w - n) / 2 + die.shift[0]), Math.round((h - n) / 2 + die.shift[1]), n, n);
+        g.globalAlpha = 1;
+      } };
+  }
+  const Q = window.DiceGL ? DiceGL.Q : null;
+
+  // ---- the dots behind (they ripple out from the die when you throw it, one after another) ----
+  const dg = dotsEl.getContext('2d');
+  const ripples = [];
+  const PAL = LAYERS.map((l) => l[1]);
+  let dotsDirty = true;
+  function ripple(strength) {
+    if (still) return;
+    const c = die.project([0, 0, 0], true);
+    ripples.push({ x: c[0], y: c[1], at: performance.now(), k: strength || 1 });
+    if (ripples.length > 3) ripples.shift();
+  }
+  function drawDots(now) {
+    const w = dotsEl.clientWidth, h = dotsEl.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
+    if (dotsEl.width !== Math.round(w * dpr)) { dotsEl.width = Math.round(w * dpr); dotsEl.height = Math.round(h * dpr); dotsDirty = true; }
+    while (ripples.length && now - ripples[0].at > 3200) ripples.shift();
+    if (!dotsDirty && !ripples.length) return;
+    dotsDirty = !!ripples.length;
+    dg.setTransform(dpr, 0, 0, dpr, 0, 0);
+    dg.clearRect(0, 0, w, h);
+    const step = w < 700 ? 22 : 28;
+    for (let y = step / 2; y < h; y += step) {
+      for (let x = step / 2; x < w; x += step) {
+        let amp = 0, col = null;
+        for (const r of ripples) {
+          const d = Math.hypot(x - r.x, y - r.y), ph = (now - r.at) / 1000 * 700 - d;
+          const a = Math.exp(-(ph * ph) / 9000) * r.k * Math.max(0, 1 - (now - r.at) / 3200);
+          if (a > amp) { amp = a; col = PAL[Math.floor(((Math.atan2(y - r.y, x - r.x) / Math.PI + 1) / 2) * PAL.length) % PAL.length]; }
+        }
+        if (amp > 0.06) { dg.fillStyle = col; dg.globalAlpha = Math.min(1, 0.25 + amp); dg.beginPath(); dg.arc(x, y, 1.3 + amp * 2.6, 0, 6.3); dg.fill(); }
+        else { dg.fillStyle = '#ffffff'; dg.globalAlpha = 0.1; dg.fillRect(x - 1, y - 1, 2, 2); }
+      }
+    }
+    dg.globalAlpha = 1;
+  }
+
+  // ---- turning it by hand ----
+  let drag = null;
+  pin.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || e.target.closest('a, button, input, form, .plain') || scrolled < 0.6) return;
+    drag = { x: e.clientX, y: e.clientY, moved: 0, id: e.pointerId };
+    try { pin.setPointerCapture(e.pointerId); } catch (er) { /* fine */ }
+    pin.classList.add('grabbing');
+  });
+  pin.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    drag.x = e.clientX; drag.y = e.clientY; drag.moved += Math.abs(dx) + Math.abs(dy);
+    die.drag(dx, dy);
+    hintSeen = true;
+  });
+  const end = (e) => {
+    if (!drag || (e && e.pointerId !== drag.id)) return;
+    die.release();
+    if (drag.moved < 5) { die.spin = [0.09, 0.03]; ripple(1); } // a tap: it hops round
+    else if (Math.hypot(die.spin[0], die.spin[1]) > 0.03) ripple(Math.min(1.2, Math.hypot(die.spin[0], die.spin[1]) * 8));
+    drag = null;
+    pin.classList.remove('grabbing');
+  };
+  pin.addEventListener('pointerup', end);
+  pin.addEventListener('pointercancel', end);
+
+  // ---- where everything is, for how far down the page you are ----
+  let scrolled = 0, hintSeen = false, revealed = false;
+  const copies = { hero: $('c-hero'), open: $('c-open'), ring: $('c-ring'), end: $('c-end'), layer: $('c-layer') };
+  let saying = -1;
+  const show = (el, a, dy) => { el.style.opacity = a.toFixed(3); el.style.transform = (el === copies.end ? 'translateX(-50%) ' : '') + 'translateY(' + ((1 - a) * (dy || 24)).toFixed(1) + 'px)'; el.style.visibility = a > 0.01 ? 'visible' : 'hidden'; };
+  function layout() {
+    const r = story.getBoundingClientRect(), w = innerWidth, h = innerHeight;
+    const s = scrolled = clamp(-r.top / h, 0, 8);
+    // the plain old page slides away (and the real header and dock come in)
+    const p0 = ease(seg(s, 0.03, 0.9));
+    plain.style.transform = p0 ? 'perspective(1600px) translateX(' + (-p0 * 106).toFixed(2) + 'vw) rotateY(' + (p0 * 24).toFixed(2) + 'deg)' : '';
+    plain.style.visibility = p0 >= 1 ? 'hidden' : 'visible';
+    plain.setAttribute('aria-hidden', p0 >= 1 ? 'true' : 'false');
+    document.body.classList.toggle('plain-on', s < 0.55);
+    document.body.classList.toggle('on-story', s >= 0.55 && r.bottom > 70);
+    if (!revealed && s > 0.85) { revealed = true; ripple(1.1); }
+    // the die: comes up behind the old page, opens, its sides drift away while the layers are out,
+    // then it closes again at the end
+    const open = ease(seg(s, 1.85, 2.8)), drift = outE(seg(s, 2.8, 3.6)), close = ease(seg(s, 6.15, 7.05));
+    const e = (open + drift * 0.55) * (1 - close);
+    const faint = seg(s, 2.6, 2.95) * (1 - seg(s, 6.0, 6.4));
+    const zoom = (0.62 + 0.38 * outE(seg(s, 0.2, 1.1))) * (1 - 0.2 * open + 0.2 * close) * Math.min(1, (w / h) * 1.25) * (w < h ? 1 - 0.32 * close : 1); // (a phone: by its width)
+    die.set({ explode: e, core: seg(s, 1.95, 2.5) * (1 - close), zoom, shift: [0, -h * (w < h ? 0.24 : 0.1) * close - h * 0.07 * open * (1 - close)] });
+    if (Q) die.extra = Q.mul(Q.axis([1, 0, 0], 0.32 * open * (1 - close)), Q.axis([0, 1, 0], s * 0.55));
+    canvas.style.opacity = (1 - 0.82 * faint).toFixed(3);
+    const c = die.project([0, 0, 0], true);
+    pin.style.setProperty('--gx', (c[0] / w * 100).toFixed(1) + '%'); pin.style.setProperty('--gy', (c[1] / h * 100).toFixed(1) + '%');
+    // the big word behind the die
+    const word = pin.querySelector('.st-word');
+    word.style.opacity = (seg(s, 0.35, 1.05) * (1 - seg(s, 1.6, 2.1))).toFixed(3);
+    word.style.transform = 'translateY(' + (-54 - (s - 1) * 6).toFixed(2) + '%)';
+    // the words
+    show(copies.hero, seg(s, 0.8, 1.15) * (1 - seg(s, 1.55, 1.85)));
+    show(copies.open, seg(s, 2.0, 2.3) * (1 - seg(s, 2.75, 3.0)));
+    show(copies.ring, seg(s, 4.85, 5.15) * (1 - seg(s, 5.85, 6.1)));
+    show(copies.end, seg(s, 6.45, 6.85), 30);
+    const hint = $('hint');
+    hint.style.opacity = (hintSeen ? 0 : seg(s, 0.95, 1.2) * (1 - seg(s, 1.7, 1.9))).toFixed(3);
+    // the layers: each one rises out of the core, from the computer up, its name beside it
+    const L = seg(s, 2.6, 4.55), gone = 1 - seg(s, 4.55, 4.85);
+    const ps = clamp(Math.min(w * 0.2, h * 0.28), 110, 250), gap = clamp(h * 0.072, 34, 74);
+    stack.style.setProperty('--ps', ps + 'px');
+    const into = outE(seg(L, 0, 0.3));
+    stack.style.left = (50 + ((w < 760 ? 30 : 57) - 50) * into).toFixed(2) + '%';
+    stack.style.top = (52 + (58 - 52) * into).toFixed(2) + '%';
+    // (one at a time says what it is, the newest; the rest just their names)
+    let newest = -1;
+    for (const pl of plates) {
+      const start = pl.i / plates.length * 0.55, k = ease(seg(L, start, start + 0.42));
+      pl.k = k;
+      if (k > 0.85) newest = pl.i;
+    }
+    for (const pl of plates) {
+      const k = pl.k, z = (pl.i - (plates.length - 1) / 2) * gap * k + (pl.i - (plates.length - 1) / 2) * gap * 0.12;
+      pl.el.style.transform = 'translateZ(' + z.toFixed(1) + 'px) scale(' + (0.35 + 0.65 * k).toFixed(3) + ')';
+      pl.el.style.opacity = (Math.min(1, k * 2.5) * gone).toFixed(3);
+      pl.tag.style.opacity = (seg(k, 0.65, 1) * seg(gone, 0.6, 1)).toFixed(3);
+      pl.tag.classList.toggle('now', pl.i === newest);
+    }
+    if (newest !== saying && newest >= 0) {
+      saying = newest;
+      $('c-layer-n').textContent = LAYERS[newest][0]; $('c-layer-p').textContent = LAYERS[newest][3];
+      copies.layer.style.setProperty('--lc', LAYERS[newest][1]);
+    }
+    show(copies.layer, newest >= 0 ? seg(L, 0.08, 0.2) * gone : 0);
+    // the ring of everything it does, turning
+    const R = seg(s, 4.7, 6.25), ringIn = seg(s, 4.7, 5.05) * (1 - seg(s, 5.95, 6.3));
+    const n = cards.length, half = Math.ceil(n / 2), rad = clamp(w * 0.44, 300, 780), rowY = w < 700 ? 104 : 118;
+    const turn = -R * 250 - 30;
+    ring.style.transform = 'translateZ(' + (-rad * 0.95).toFixed(0) + 'px) rotateX(-7deg) rotateY(' + turn.toFixed(2) + 'deg)';
+    ring.parentNode.style.opacity = ringIn.toFixed(3);
+    ring.parentNode.style.visibility = ringIn > 0.01 ? 'visible' : 'hidden';
+    for (const cd of cards) {
+      const row = cd.i % 2, a = Math.floor(cd.i / 2) * (360 / half) + row * (180 / half);
+      cd.el.style.transform = 'rotateY(' + a.toFixed(2) + 'deg) translateZ(' + rad.toFixed(0) + 'px) translateY(' + ((row ? 1 : -1) * rowY) + 'px)';
+      const facing = Math.cos((a + turn) * Math.PI / 180);
+      cd.el.style.opacity = (0.2 + 0.8 * Math.max(0, facing)).toFixed(3);
+    }
+  }
+
+  // ---- running only while the story is on the screen ----
+  let on = false, raf = 0;
+  function loop(now) {
+    raf = 0;
+    if (!on) return;
+    layout();
+    die.frame(now);
+    drawDots(now);
+    raf = requestAnimationFrame(loop);
+  }
+  new IntersectionObserver((es) => { on = es[0].isIntersecting; if (on && !raf) raf = requestAnimationFrame(loop); }).observe(story);
+  addEventListener('resize', () => { dotsDirty = true; });
+  layout();
+})();
+</script>
+</body>
+</html>

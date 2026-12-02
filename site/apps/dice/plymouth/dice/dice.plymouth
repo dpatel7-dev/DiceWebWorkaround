@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Dice
+Description=The Dice die turning slowly while the computer starts.
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/dice
+ScriptFile=/usr/share/plymouth/themes/dice/dice.script

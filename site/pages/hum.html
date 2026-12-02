@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hum - your music in a little panel at the side of the screen</title>
+<meta name="description" content="hum plays your music from a little panel at the side of your Mac's screen: your own music files and YouTube links (in YouTube's own player), playlists, a queue, shuffle, a sleep timer and an equalizer.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  /* hum: the site's plain white (or black at night) with hum's own colour and
+     typeface, and the picture of hum in the colours it really has. */
+  .page { --c: #f5c431; --display: "Fredoka", system-ui, sans-serif; }
+  .screen { --bg: #fbfaff; --panel: #ffffff; --ink: #1d1a2b; --muted: #645f78; --line: #e6e2f5; --accent: #7c6bd6; --accent-ink: #5a49b8; --dark: #17142a; --dark-ink: #f1eefc; --soft: #f1eefc; }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="ahero wrap">
+    <div>
+      <h1>hum</h1>
+      <p class="tagline">Your music, off to one side.</p>
+      <p class="lede">hum floats at the edge of your screen, over whatever you're doing, without taking it over. Click the <b>bee in the menu bar</b> (or press <b>⌃⌥M</b>) to open and close it. Your own music files, songs from YouTube, playlists and a queue. Bumble the bumblebee flies along the bar as the song plays, and the flowers in the garden at the bottom <b>dance to your music</b>: they rock on the beat, bob, hop, sparkle on the high notes, doze off when it stops and take a bow at the end. Press <b>M</b> and it all shrinks into a little player in the corner.</p>
+      <p class="ahero-go"><a class="btn" href="#get">Get hum</a><span>Free. Version {{hum_version}}.</span></p>
+    </div>
+    <div class="stage" id="stage" role="img" aria-label="Bumble the bumblebee" style="--c:#f5c431"><canvas class="stage-bg"></canvas><canvas class="stage-who"></canvas></div>
+  </header>
+
+  <section class="wrap demo" aria-label="What hum looks like">
+    <div class="window"><div class="wbar" aria-hidden="true"><i></i><i></i><i></i><span>hum</span></div><div class="screen"><style>
+  .hm { max-width: 380px; padding: 14px; border-radius: 22px; background: linear-gradient(#ffffffcc, #f4f1ffcc); }
+  .hm .np { display: grid; grid-template-columns: 52px 1fr; gap: 12px; align-items: center; }
+  .hm .art { width: 52px; height: 52px; border-radius: 12px; background: linear-gradient(135deg, #f5c431, #e0607f); }
+  .hm .np b { display: block; font-family: var(--display); font-size: 1.05rem; }
+  .hm .np span { color: var(--muted); font-size: .9rem; }
+  .hm .bar { height: 6px; border-radius: 3px; background: #e6e2f5; margin: 14px 0 6px; position: relative; }
+  .hm .bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 42%; border-radius: 3px; background: #e9a91c; }
+  .hm .t { display: flex; justify-content: space-between; font: .78rem var(--mono); color: var(--muted); }
+  .hm ul { list-style: none; margin: 12px 0 0; padding: 0; }
+  .hm li { display: flex; justify-content: space-between; padding: 7px 4px; border-top: 1px solid var(--line); font-size: .95rem; }
+  .hm li span:last-child { color: var(--muted); font: .8rem var(--mono); }
+</style>
+<div class="mock hm">
+  <div class="np"><div class="art"></div><div><b>Saturday Sun</b><span>Garden Tapes · Side B</span></div></div>
+  <div class="bar"><i></i></div><div class="t"><span>1:32</span><span>3:38</span></div>
+  <ul><li><span>Up next: Paper Kites</span><span>4:02</span></li><li><span>Homework mix (playlist, 24 songs)</span><span>1 h 18</span></li><li><span>▶ A song from YouTube</span><span>3:11</span></li></ul>
+</div></div></div>
+  </section>
+
+  <section class="wrap" id="get" aria-labelledby="get-title">
+    <div class="gethead"><h2 id="get-title">Get hum</h2><div class="os" role="group" aria-label="Your computer"><button type="button" data-os="sh" aria-pressed="true">Mac or Linux</button><button type="button" data-os="ps1" aria-pressed="false">Windows</button></div></div>
+    <div class="getbox">
+    <ol class="steps3">
+      <li><b>Open <span class="where">Terminal</span></b><p>Not sure how? <a href="/start">The picture guide shows you.</a></p></li>
+      <li><b>Copy the line below, paste it in, press Enter</b><p>Press Copy, then click in <span class="where">Terminal</span> and paste.</p></li>
+      <li><b>Type <code>hum</code> and press Enter</b><p>Already have pca? Pick hum there instead.</p></li>
+    </ol>
+    <div class="cmd"><code id="cmd">curl -fsSL {{origin}}/hum/install.sh | sh</code><button type="button" id="copy">Copy</button></div>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="use-title">
+    <h2 id="use-title">Using it</h2>
+    <dl class="uses">
+      <dt><code>hum on</code></dt><dd>once: a bee in your menu bar, ⌃⌥M for the panel, ready every time you log in</dd>
+      <dt><code>hum add ~/Music</code></dt><dd>add your music files (mp3, m4a, wav, aiff, flac). Or the + in the panel</dd>
+      <dt><code>hum add https://youtu.be/…</code></dt><dd>a song from YouTube: it plays in YouTube's own player, in the panel</dd>
+      <dt><code>hum</code></dt><dd>what's playing, with keys to control it right in Terminal</dd>
+      <dt><code>hum play homework</code></dt><dd>play a playlist (or a song)</dd>
+      <dt><code>hum pause · next · prev</code></dt><dd>from Terminal</dd>
+      <dt><code>M</code></dt><dd>in the panel: hum becomes a little player tucked in the bottom right corner (or <code>hum small</code>). <b>M</b> again, or <code>hum big</code>, makes it big</dd>
+      <dt><code>hum app</code></dt><dd>hum in a bigger window</dd>
+      <dt><code>hum doctor</code></dt><dd>check every part, if something doesn't work</dd>
+    </dl>
+  </section>
+
+  <section class="wrap" aria-labelledby="safe-title">
+    <h2 id="safe-title">Good to know</h2>
+    <ul class="rules">
+      <li>hum <b>never downloads</b> anything from YouTube or turns videos into MP3s: that's against YouTube's rules. YouTube songs play in YouTube's own player, and pause when you close the panel.</li>
+      <li>Your music files stay where they are; hum only remembers where.</li>
+      <li>Songs from Apple Music are locked to the Music app, so hum skips those.</li>
+      <li>No administrator needed. The panel and the menu bar bee are Mac only; elsewhere hum opens in a window.</li>
+    </ul>
+  </section>
+
+  {{neighbours}}
+  <footer class="wrap foot"><a href="https://github.com/dpatel7-dev/hum">hum's source code</a><a href="/new">What's new in every app</a></footer>
+</main>
+<script>
+{{art}}
+drawStage(document.getElementById('stage'), 'hum');
+setupGet('hum');
+</script>
+</body>
+</html>

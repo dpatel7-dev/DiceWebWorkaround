@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>magpie - remembers everything you copy</title>
+<meta name="description" content="magpie remembers everything you copy on your Mac. Press control + option + V in any app to paste something from earlier. Skips passwords; nothing leaves your computer.">
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  /* magpie: the site's plain white (or black at night) with magpie's own colour and
+     typeface, and the picture of magpie in the colours it really has. */
+  .page { --c: #6a9be6; --display: "Gabarito", system-ui, sans-serif; }
+  .screen { --bg: #121826; --panel: #1a2232; --ink: #eef1f7; --muted: #9aa4b8; --line: #273149; --accent: #6a9be6; --accent-ink: #9cc0ff; --dark: #0c111b; --dark-ink: #eef1f7; --soft: #182030; }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="ahero wrap">
+    <div>
+      <h1>magpie</h1>
+      <p class="tagline">Copy now, paste whenever.</p>
+      <p class="lede">Copied a link an hour ago, then copied something else? Press <b>⌃⌥V</b> (control + option + V) in any app, type a word, press Enter, and it's back on your clipboard. Text, links, code, colours, pictures and files. Pica the magpie keeps the shiny things.</p>
+      <p class="ahero-go"><a class="btn" href="#get">Get magpie</a><span>Free. Version {{magpie_version}}.</span></p>
+    </div>
+    <div class="stage" id="stage" role="img" aria-label="Pica the magpie" style="--c:#6a9be6"><canvas class="stage-bg"></canvas><canvas class="stage-who"></canvas></div>
+  </header>
+
+  <section class="wrap demo" aria-label="What magpie looks like">
+    <div class="window"><div class="wbar" aria-hidden="true"><i></i><i></i><i></i><span>magpie</span></div><div class="screen"><style>
+  .mp { max-width: 470px; padding: 14px; }
+  .mp .s { display: flex; align-items: center; gap: 10px; background: var(--dark); border: 1px solid var(--line); border-radius: 11px; padding: 10px 12px; font-size: 1rem; }
+  .mp .s kbd { margin-left: auto; font: .8rem var(--mono); color: var(--muted); }
+  .mp ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 4px; }
+  .mp li { display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 10px; }
+  .mp li.on { background: #24324d; box-shadow: inset 0 0 0 1px #3a5383; }
+  .mp li i { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; font: 700 .72rem var(--mono); font-style: normal; color: #0c111b; }
+  .mp li small { display: block; color: var(--muted); font-size: .8rem; }
+  .mp li span:last-child { font: .78rem var(--mono); color: var(--muted); }
+</style>
+<div class="mock mp">
+  <div class="s">zoom<kbd>⌃⌥V</kbd></div>
+  <ul>
+    <li class="on"><i style="background:#6a9be6">↗</i><span>zoom.us/j/84726193052<small>Messages, 1 h ago</small></span><span>⌘1</span></li>
+    <li><i style="background:#45bfae">Aa</i><span>Zoom link for Tuesday's group project<small>Notes, yesterday</small></span><span>⌘2</span></li>
+    <li><i style="background:#f2c14e">{ }</i><span>zoomLevel = Math.min(4, zoomLevel + 0.5)<small>Visual Studio Code, 3 d ago</small></span><span>⌘3</span></li>
+  </ul>
+</div></div></div>
+  </section>
+
+  <section class="wrap" id="get" aria-labelledby="get-title">
+    <div class="gethead"><h2 id="get-title">Get magpie</h2><div class="os" role="group" aria-label="Your computer"><button type="button" data-os="sh" aria-pressed="true">Mac or Linux</button><button type="button" data-os="ps1" aria-pressed="false">Windows</button></div></div>
+    <div class="getbox">
+    <ol class="steps3">
+      <li><b>Open <span class="where">Terminal</span></b><p>Not sure how? <a href="/start">The picture guide shows you.</a></p></li>
+      <li><b>Copy the line below, paste it in, press Enter</b><p>Press Copy, then click in <span class="where">Terminal</span> and paste.</p></li>
+      <li><b>Type <code>magpie</code> and press Enter</b><p>Already have pca? Pick magpie there instead.</p></li>
+    </ol>
+    <div class="cmd"><code id="cmd">curl -fsSL {{origin}}/magpie/install.sh | sh</code><button type="button" id="copy">Copy</button></div>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="use-title">
+    <h2 id="use-title">Using it</h2>
+    <dl class="uses">
+      <dt><code>magpie on</code></dt><dd>start it once: from then on it keeps what you copy, also after a restart</dd>
+      <dt><code>⌃⌥V</code></dt><dd>in any app: the picker. Type to find, Enter copies it, then ⌘V. ⌘1 to ⌘9 pick one straight away</dd>
+      <dt><code>magpie app</code></dt><dd>everything you copied: search, filters, pictures, pins (or open Magpie from Spotlight)</dd>
+      <dt><code>magpie</code></dt><dd>the latest few in Terminal; type a number to copy it again</dd>
+      <dt><code>magpie pin 3</code></dt><dd>keep something forever</dd>
+      <dt><code>magpie copy 2 --as url</code></dt><dd>copy it back changed: a link without trackers, tidy spaces, UPPERCASE, pretty JSON…</dd>
+      <dt><code>magpie pause 1h</code></dt><dd>stop for a while</dd>
+      <dt><code>magpie update</code></dt><dd>get the newest magpie</dd>
+    </dl>
+  </section>
+
+  <section class="wrap" aria-labelledby="safe-title">
+    <h2 id="safe-title">Your secrets stay secret</h2>
+    <ul class="rules">
+      <li>Anything a password manager marks as secret is <b>never read</b>, and password managers are ignored from the start.</li>
+      <li>Things that look like passwords, API keys, tokens or card numbers aren't kept.</li>
+      <li><b>Nothing leaves your computer</b>, unless you send something to your other devices with pigeon yourself.</li>
+      <li>No administrator needed. It changes nothing on your Mac except its own key combo. If the key combo doesn't work straight away, log out and in once, or press ⌘Space and type <i>picker</i>.</li>
+      <li>Mac only.</li>
+    </ul>
+  </section>
+
+  {{neighbours}}
+  <footer class="wrap foot"><a href="https://github.com/dpatel7-dev/magpie">magpie's source code</a><a href="/new">What's new in every app</a></footer>
+</main>
+<script>
+{{art}}
+drawStage(document.getElementById('stage'), 'magpie');
+setupGet('magpie');
+</script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>flash - study cards that plan your days before a test</title>
+<meta name="description" content="flash is study cards that come back just before you'd forget them. Tell it your test date and it plans your days. Flip, multiple choice, typing and a match game; cards pasted from anywhere or made by AI from your notes.">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  /* flash: the site's plain white (or black at night) with flash's own colour and
+     typeface, and the picture of flash in the colours it really has. */
+  .page { --c: #d7f07a; --display: "Literata", Georgia, serif; }
+  .screen { --bg: #0b141a; --panel: #121e26; --ink: #eef3f1; --muted: #93a6ad; --line: #1f3039; --accent: #d7f07a; --accent-ink: #e2f06a; --dark: #071015; --dark-ink: #eef3f1; --soft: #11202a; }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="ahero wrap">
+    <div>
+      <h1>flash</h1>
+      <p class="tagline">Study less. Remember more.</p>
+      <p class="lede">Cards come back <b>just before you'd forget them</b>, so a few minutes a day is enough. Tell flash when your test is and it plans your days: every card learned in time, and the day before, every card once more. Blink the firefly keeps you company by the lake.</p>
+      <p class="ahero-go"><a class="btn" href="#get">Get flash</a><span>Free. Version {{flash_version}}.</span></p>
+    </div>
+    <div class="stage" id="stage" role="img" aria-label="Blink the firefly" style="--c:#d7f07a"><canvas class="stage-bg"></canvas><canvas class="stage-who"></canvas></div>
+  </header>
+
+  <section class="wrap demo" aria-label="What flash looks like">
+    <div class="window"><div class="wbar" aria-hidden="true"><i></i><i></i><i></i><span>flash</span></div><div class="screen"><style>
+  .fl { display: grid; gap: 14px; max-width: 560px; }
+  .fl .card { background: #f8f8f4; color: #17181c; border-radius: 16px; padding: 26px 26px 22px; text-align: center; position: relative; }
+  .fl .card::before { content: ""; position: absolute; left: 18px; right: 18px; top: 0; height: 3px; border-radius: 0 0 3px 3px; background: #c4d82f; }
+  .fl .card small { color: #8a8f99; font-family: var(--display); }
+  .fl .card p { font: 500 1.6rem/1.3 var(--display); margin: 6px 0 0; }
+  .fl .g { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .fl .g span { border: 1px solid var(--line); border-radius: 11px; padding: 8px 4px; text-align: center; font-weight: 700; color: var(--c); }
+  .fl .g small { display: block; font-weight: 400; color: var(--muted); font-size: .8rem; }
+  .fl .plan { color: var(--muted); margin: 0; font-size: .98rem; }
+  .fl .plan b { color: #f2c14e; }
+</style>
+<div class="mock fl">
+  <p class="plan"><b>Biology: test in 4 days.</b> Learn the 8 new cards today, then keep up with what's due each day. The day before, they all come up once more.</p>
+  <div class="card"><small>mitosis</small><p>a cell dividing into two identical cells</p></div>
+  <div class="g"><span style="--c:#ff8a8a">Again<small>1 min</small></span><span style="--c:#f2c14e">Hard<small>2 days</small></span><span style="--c:#6fd69c">Good<small>3 days</small></span><span style="--c:#6fb7d6">Easy<small>before the test</small></span></div>
+</div></div></div>
+  </section>
+
+  <section class="wrap" id="get" aria-labelledby="get-title">
+    <div class="gethead"><h2 id="get-title">Get flash</h2><div class="os" role="group" aria-label="Your computer"><button type="button" data-os="sh" aria-pressed="true">Mac or Linux</button><button type="button" data-os="ps1" aria-pressed="false">Windows</button></div></div>
+    <div class="getbox">
+    <ol class="steps3">
+      <li><b>Open <span class="where">Terminal</span></b><p>Not sure how? <a href="/start">The picture guide shows you.</a></p></li>
+      <li><b>Copy the line below, paste it in, press Enter</b><p>Press Copy, then click in <span class="where">Terminal</span> and paste.</p></li>
+      <li><b>Type <code>flash</code> and press Enter</b><p>Already have pca? Pick flash there instead.</p></li>
+    </ol>
+    <div class="cmd"><code id="cmd">curl -fsSL {{origin}}/flash/install.sh | sh</code><button type="button" id="copy">Copy</button></div>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="use-title">
+    <h2 id="use-title">Using it</h2>
+    <dl class="uses">
+      <dt><code>flash</code></dt><dd>your decks; Enter studies the one that needs it most</dd>
+      <dt><code>flash app</code></dt><dd>the window: flip, pick one of four, type it, the match game, your stats (or open flash from Spotlight)</dd>
+      <dt><code>flash new "Spanish"</code></dt><dd>type or paste cards: <code>la manzana - the apple</code>, one a line</dd>
+      <dt><code>flash import words.txt</code></dt><dd>from a file: Quizlet and Anki exports, .csv, any text</dd>
+      <dt><code>flash make notes.pdf</code></dt><dd>cards made by AI from your notes (or a topic)</dd>
+      <dt><code>flash exam biology friday</code></dt><dd>a test date: flash plans your days</dd>
+      <dt><code>flash share biology</code></dt><dd>a link for a friend (with pigeon)</dd>
+      <dt><code>flash remind 4pm</code></dt><dd>a reminder on days there's something to study</dd>
+    </dl>
+  </section>
+
+  <section class="wrap" aria-labelledby="safe-title">
+    <h2 id="safe-title">Good to know</h2>
+    <ul class="rules">
+      <li>Making cards with AI needs a free key, once. It's shared with Tree of Thought, den, scout and hey, so if you set one up there, it's already here. Everything else works without AI.</li>
+      <li><b>Read AI-made cards over</b>: AI can get things wrong. Click a card to fix it.</li>
+      <li>Typing answers forgives small typos, accents and "the" in front, and accepts alternatives like <i>colour / color</i>.</li>
+      <li>Your decks stay on your computer in <code>~/.flash</code>. Export them any time for Quizlet or Anki.</li>
+      <li>Works on Mac, Windows and Linux. Reminders and reading PDFs are Mac only.</li>
+    </ul>
+  </section>
+
+  {{neighbours}}
+  <footer class="wrap foot"><a href="https://github.com/dpatel7-dev/flash">flash's source code</a><a href="/new">What's new in every app</a></footer>
+</main>
+<script>
+{{art}}
+drawStage(document.getElementById('stage'), 'flash');
+setupGet('flash');
+</script>
+</body>
+</html>
