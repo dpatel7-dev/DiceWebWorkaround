@@ -12,6 +12,7 @@ PythonAnywhere account, for two things:
 /            the front page, as on the main website
 /dice        the DiceOS page
 /diceweb/    DiceWeb
+/hyperion    Hyperion, the AI chip, and /hyperion/lab, its Lab
 /backup      which copy this is, as JSON
 ```
 
@@ -47,6 +48,21 @@ You do this once. Every step is in a web page, no Terminal on your own computer 
 
 Free PythonAnywhere websites go to sleep if nobody touches them for three months: the Web tab has a
 **Run until 3 months from today** button that keeps it going.
+
+### The Hyperion Lab here too (optional)
+
+The Lab works on this copy as well, so you can test Hyperion even when the main website is down. Set
+up the main website's Lab first (project-site's README, "The Hyperion Lab"), then here, in a Bash
+console on this account:
+
+```
+cd ~/DiceWebWorkaround/site && python3 site_hyperion.py setup
+```
+
+Paste the same GitHub token (or make a second one the same way). When it asks for the Lab secret,
+**paste the main website's Lab secret** (on the main account: `cd ~/project-site && python3
+site_hyperion.py show`), because GitHub keeps only one `HYPERION_LAB_SECRET`. Then **Reload** on the
+Web tab. The settings stay in `~/site-data` on this account, not in this repository.
 
 ## Updating it
 
