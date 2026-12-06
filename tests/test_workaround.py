@@ -35,6 +35,14 @@ class WholeSiteTest(unittest.TestCase):
             self.assertEqual(code, 200, path)
             self.assertIn(says, body, path)
 
+    def test_the_tab_pictures_are_here(self):
+        for path, kind in (('/favicon.ico', 'image/x-icon'), ('/icons/djp7.svg', 'image/svg+xml'), ('/icons/hyperion-180.png', 'image/png'),
+                           ('/icons/djp7.webmanifest', 'application/manifest+json'), ('/diceweb/icons/dice-180.png', 'image/png')):
+            code, headers, _ = call(path)
+            self.assertEqual(code, 200, path)
+            self.assertIn(kind, dict(headers).get('Content-Type', ''), path)
+        self.assertIn(b'/icons/hyperion.svg', call('/hyperion/forge')[2])
+
     def test_installers_point_at_this_copy(self):
         code, _, body = call('/pca/install.sh')
         self.assertEqual(code, 200)
