@@ -29,7 +29,7 @@ def call(path, method='GET'):
 @unittest.skipIf(workaround.site_app is None, 'site/ is not copied in yet (python3 tools/sync.py)')
 class WholeSiteTest(unittest.TestCase):
     def test_the_whole_website_is_here(self):
-        for path, says in (('/', b'Made by Dhruv'), ('/', b'id="d3"'), ('/door', b'DiceOS'), ('/hyperion', b'Four models, for real life'), ('/dice', b'/dice/3d/stage.js'), ('/dice/3d/cube.js', b'DiceCube'), ('/dice/3d/rigs.js', b'RTX 5080'),
+        for path, says in (('/', b'Made by Dhruv'), ('/', b'id="d3"'), ('/door', b'DiceOS'), ('/hyperion', b'Five models, for real life'), ('/hyperion/try', b'/hyperion/models/api/'), ('/dice', b'/dice/3d/stage.js'), ('/dice/3d/cube.js', b'DiceCube'), ('/dice/3d/rigs.js', b'RTX 5080'),
                            ('/apps', b'pca'), ('/dicelink', b'dicelink'), ('/diceweb/', b'DiceWeb'), ('/hyperion/forge', b'Hyperion <b>Forge</b>')):
             code, _, body = call(path)
             self.assertEqual(code, 200, path)

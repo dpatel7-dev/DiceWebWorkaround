@@ -64,6 +64,21 @@ Paste the same GitHub token (or make a second one the same way). When it asks fo
 site_hyperion.py show`), because GitHub keeps only one `HYPERION_LAB_SECRET`. Then **Reload** on the
 Web tab. The settings stay in `~/site-data` on this account, not in this repository.
 
+### Hyperion's models, live here too (optional)
+
+`/hyperion/try` lets visitors try Hermes, Orion and Kepler. It needs numpy, the models' code and their
+trained files on this account too. In a Bash console on this account:
+
+```
+pip3 install --user numpy
+cd ~/DiceWebWorkaround/site && python3 site_models.py setup
+```
+
+It fetches the code from GitHub and asks for a Hugging Face **Read** token for the trained files
+(it uses it once and doesn't keep it). If a file can't be downloaded here, it says which, and how to
+upload it on the **Files** page instead. Then **Reload** on the Web tab. `python3 site_models.py show`
+says what's there. Until it's set up, the page still opens and says the models aren't here yet.
+
 ## Updating it
 
 On your own computer, with project-site cloned next to this repository:
