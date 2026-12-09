@@ -25,7 +25,8 @@ import time
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEST = os.path.join(HERE, 'site')
-WHAT = ['site_app.py', 'site_check.py', 'site_hyperion.py', 'site_forge.py', 'site_models.py', 'site_link.py', 'site_shell.py', 'pages/', 'apps/']
+WHAT = ['site_app.py', 'site_check.py', 'site_hyperion.py', 'site_forge.py', 'site_models.py', 'site_link.py', 'site_shell.py', 'site_aegis.py',
+        'pages/', 'apps/']
 DICEWEB = ['index.html', 'css/', 'js/', 'suite/', 'package.json', 'CHANGELOG.md', 'LICENSE']
 SKIP = ('test', 'tests', 'node_modules', '__pycache__')
 
