@@ -12,6 +12,7 @@ REPO = os.path.dirname(HERE)
 sys.path.insert(0, REPO)
 os.environ.setdefault('SITE_CHECK', 'off')
 os.environ.setdefault('SITE_DATA', tempfile.mkdtemp())
+os.environ.setdefault('HELIOS_HOME', tempfile.mkdtemp())       # (Helios's settings: never this computer's own)
 import workaround  # noqa: E402
 
 
@@ -29,7 +30,7 @@ def call(path, method='GET'):
 @unittest.skipIf(workaround.site_app is None, 'site/ is not copied in yet (python3 tools/sync.py)')
 class WholeSiteTest(unittest.TestCase):
     def test_the_whole_website_is_here(self):
-        for path, says in (('/', b'Made by Dhruv'), ('/', b'id="d3"'), ('/door', b'DiceOS'), ('/hyperion', b'Five models, for real life'), ('/hyperion/try', b'/hyperion/models/api/'), ('/dice', b'/dice/3d/stage.js'), ('/dice/3d/cube.js', b'DiceCube'), ('/dice/3d/rigs.js', b'RTX 5080'),
+        for path, says in (('/', b'Made by Dhruv'), ('/', b'id="d3"'), ('/door', b'DiceOS'), ('/hyperion', b'Five models, for real life'), ('/hyperion/try', b'/hyperion/models/api/'), ('/hyperion/models', b'id="lines-data"'), ('/dice', b'/dice/3d/stage.js'), ('/dice/3d/cube.js', b'DiceCube'), ('/dice/3d/rigs.js', b'RTX 5080'),
                            ('/apps', b'pca'), ('/dicelink', b'dicelink'), ('/diceweb/', b'DiceWeb'), ('/hyperion/forge', b'Hyperion <b>Forge</b>')):
             code, _, body = call(path)
             self.assertEqual(code, 200, path)
@@ -73,6 +74,18 @@ class WholeSiteTest(unittest.TestCase):
         finally:
             workaround.site_app = real
         self.assertEqual(seen.get('djp7.copy'), 'backup')
+        # Sign in with GitHub here comes back here (the backup's own GitHub app), and says so until it's set up
+        code, headers, _ = call('/helios/github')
+        self.assertEqual((code, headers['Location']), (302, '/helios/app/?signin=unset'))
+        old_cfg = site_helios.config()
+        try:
+            site_helios._write('helios.json', dict(old_cfg, github={'id': 'Ov23liBackup', 'secret': 's' * 40}))
+            code, headers, _ = call('/helios/github')
+            self.assertIn('redirect_uri=https%3A%2F%2Fbackup.pythonanywhere.com%2Fhelios%2Fgithub%2Fback', headers['Location'])
+        finally:
+            site_helios._write('helios.json', old_cfg)
+        code, headers, _ = call('/hyperion/models/kepler')
+        self.assertEqual((code, headers['Location']), (301, '/hyperion/models#kepler'))
 
     def test_says_which_copy_it_is(self):
         info = json.loads(call('/backup')[2])
