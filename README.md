@@ -94,14 +94,9 @@ In a Bash console on this account:
    ```
    cd ~/DiceWebWorkaround && git pull
    ```
-2. Set up the email that sends the 6-digit sign-in codes (you can use the same Gmail and app password as the
-   main website):
+2. Set up Helios:
    ```
-   cd ~/DiceWebWorkaround/site && python3 site_forge.py mail
-   ```
-3. Set up Helios:
-   ```
-   python3 site_helios.py setup
+   cd ~/DiceWebWorkaround/site && python3 site_helios.py setup
    ```
    - **RunPod API key**: the same one as the main website is fine (or make another at runpod.io, Settings, API
      Keys). Nothing shows while you paste.
@@ -110,13 +105,20 @@ In a Bash console on this account:
    - **hyperion endpoint ID**: `j888de7rj6i7e7`
    - **The limits**: Enter keeps them, but both websites spend from the same RunPod account, so a smaller
      **dollars a month** here (say `10`) keeps the two together low.
-4. `python3 site_helios.py check` says whether this website can reach the endpoints.
+3. Set up **Sign in with GitHub** for this website (no email or phone needed):
+   ```
+   python3 site_helios.py github
+   ```
+   Press Enter to keep the address it suggests (this account's own). It shows two addresses: make a **new**
+   GitHub OAuth app with them at github.com/settings/applications/new (the backup needs its own app, because
+   GitHub sends people back to one website only), then paste its Client ID and a client secret.
+4. `python3 site_helios.py check` says whether this website can reach the endpoints and GitHub.
 5. **Reload** on the Web tab.
 
-Then open `https://NAME.pythonanywhere.com/helios/key`, sign in with your email, and press **Make a key**. Copy the
-key, and on your computer type the line the page shows, then paste the key. In the Helios app on your computer:
-**Use a Helios key**, then **Made on the backup website?**, and put this website's address in. Until step 3 is
-done, `/helios/app` opens and says the models aren't set up here yet.
+Then open `https://NAME.pythonanywhere.com/helios/key`, press **Sign in with GitHub**, and press **Make a key**.
+Copy the key, and on your computer type the line the page shows, then paste the key. In the Helios app on your
+computer: **Use a Helios key**, then **Made on the backup website?**, and put this website's address in. Until
+step 2 is done, `/helios/app` opens and says the models aren't set up here yet.
 
 ## Updating it
 
