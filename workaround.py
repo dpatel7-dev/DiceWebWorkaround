@@ -11,6 +11,9 @@ to try out a new DiceWeb, from a DiceWeb folder too). This file only adds:
 
     /backup      which copy this is, and what's in it, as JSON
 
+and tells the website it's the backup, so Helios's key page here shows the whole line to type for a key made here
+(helios login https://THIS-ADDRESS): the backup has its own Helios accounts and keys, apart from the main website's.
+
 The things this copy keeps (Dice Cloud, DiceLink, chats) are kept on this account, apart from the
 main website's.
 
@@ -59,6 +62,7 @@ def application(environ, start_response):
         body = json.dumps(about()).encode()
         start_response('200 OK', [('Content-Type', 'application/json'), ('Content-Length', str(len(body))), ('Cache-Control', 'no-cache')])
         return [body]
+    environ['djp7.copy'] = 'backup'      # (Helios's key page: a key made here needs this website's address too)
     if site_app is None:
         body = b"The website isn't copied in yet: run  python3 tools/sync.py  (see README.md).\n"
         start_response('503 Service Unavailable', [('Content-Type', 'text/plain; charset=utf-8'), ('Content-Length', str(len(body)))])
