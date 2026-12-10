@@ -48,6 +48,32 @@ class WholeSiteTest(unittest.TestCase):
         self.assertEqual(code, 200)
         self.assertIn(b'backup.pythonanywhere.com', body)
 
+    def test_helios_is_here_and_its_keys_say_this_websites_address(self):
+        code, headers, _ = call('/helios/key')
+        self.assertEqual(code, 302)
+        self.assertEqual(headers['Location'], '/helios/app#key')
+        code, _, body = call('/helios/app/')
+        self.assertEqual(code, 200)
+        self.assertIn(b'data-host="web"', body)
+        code, _, body = call('/helios/app/app.js')
+        self.assertEqual(code, 200)
+        self.assertIn(b'Made on the backup website?', body)
+        import site_helios
+        env = {'HTTP_HOST': 'backup.pythonanywhere.com', 'wsgi.url_scheme': 'https', 'djp7.copy': 'backup'}
+        self.assertEqual(site_helios.login_line(env), 'helios login https://backup.pythonanywhere.com')
+        seen = {}
+
+        def peek(environ, start_response):     # what the website itself is handed
+            seen.update(environ)
+            start_response('200 OK', [('Content-Length', '0')])
+            return [b'']
+        real, workaround.site_app = workaround.site_app, type('S', (), {'application': staticmethod(peek)})
+        try:
+            call('/helios/app/')
+        finally:
+            workaround.site_app = real
+        self.assertEqual(seen.get('djp7.copy'), 'backup')
+
     def test_says_which_copy_it_is(self):
         info = json.loads(call('/backup')[2])
         self.assertEqual(info['copy'], 'backup')

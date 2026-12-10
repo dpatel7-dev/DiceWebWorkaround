@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.3.0
+- A key from the backup website: `helios login https://NAME.pythonanywhere.com` (the backup's key page shows that
+  whole line). Helios then sends that key's requests to the backup, and your Aegis key still goes to the main
+  website. Just `helios login` with a backup key? It asks where the key is from. In the app: **Use a Helios key**,
+  then **Made on the backup website?**.
+- The website's key page shows the exact line to type, and the app says where your key is from.
+
+## 1.2.1
+- The app's sky is an orrery: Sol low in the corner with fine corona rays, and the models going round it as small
+  planets in their own colours (the one you're talking to wears a ring), over crisp stars and the galaxy's band. No
+  more soft gradient blobs, glows or chat bubbles: solid colours, rings, and your messages as a › prompt line.
+- A long chat no longer pushes the message box off the bottom of the window.
+
+## 1.2.0
+- The Helios app: `helios app` opens it in your browser, and the website has it at /helios/app with nothing to
+  install. One design for both: a sky of stars that drifts behind glass, each model in its own colour, and Sol's
+  corner of the sky brightening while a model works. Pick a model on the orbit above the message box (Kepler, Hermes
+  and Orion each have a planet, so you can ask one of them directly), or with Alt 1–9; Ctrl K (⌘K on a Mac) finds any
+  model, chat or action. Tool calls show as they happen, like Claude's: open one to see what was asked and what came
+  back. Connector tools that would change something ask first: allow once, always, or not.
+- Personal and Enterprise: an enterprise key opens your company's models in the same app, with its own chats.
+- A free Helios key from the website (/helios/key, signed in with your email): `helios login`, then `helios` and
+  `helios app` use the website's Nyx models, 100 requests a day, with no RunPod of your own. Your own endpoints
+  (`helios setup`) still come first when they're set up.
+
 ## 1.1.0
 - Connectors: add MCP servers (`helios mcp add NAME -- COMMAND ...` for one on this computer, or
   `helios mcp add NAME https://... --header "Authorization: Bearer ..."` for one on the web). Phaethon uses their

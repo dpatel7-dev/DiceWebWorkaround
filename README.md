@@ -13,11 +13,12 @@ PythonAnywhere account, for two things:
 /dice        the DiceOS page
 /diceweb/    DiceWeb
 /hyperion    Hyperion, the AI chip, and /hyperion/lab, its Lab
+/helios      Helios, and /helios/key, which makes Helios keys for this copy
 /backup      which copy this is, as JSON
 ```
 
-Things the website keeps for you (Dice Cloud, DiceLink, chats in gossip and pigeon) are kept on this
-account, apart from the main website's.
+Things the website keeps for you (Dice Cloud, DiceLink, chats in gossip and pigeon, Helios accounts and keys) are
+kept on this account, apart from the main website's.
 
 It's Python's own library and nothing else.
 
@@ -78,6 +79,44 @@ It fetches the code from GitHub and asks for a Hugging Face **Read** token for t
 (it uses it once and doesn't keep it). If a file can't be downloaded here, it says which, and how to
 upload it on the **Files** page instead. Then **Reload** on the Web tab. `python3 site_models.py show`
 says what's there. Until it's set up, the page still opens and says the models aren't here yet.
+
+
+### Helios here too, with its own keys (optional)
+
+The backup can make Helios keys and run the Helios app (`/helios/app`), so Helios keeps working when the main
+website doesn't load. It uses the same Nyx models on RunPod, but it has **its own accounts and keys**: a key made
+here works with this website only. So its key page shows the whole line to type on a computer, with this website's
+address in it, like `helios login https://NAME.pythonanywhere.com`. (Helios 1.3.0 or newer: `pca update`.)
+
+In a Bash console on this account:
+
+1. Get the newest copy:
+   ```
+   cd ~/DiceWebWorkaround && git pull
+   ```
+2. Set up the email that sends the 6-digit sign-in codes (you can use the same Gmail and app password as the
+   main website):
+   ```
+   cd ~/DiceWebWorkaround/site && python3 site_forge.py mail
+   ```
+3. Set up Helios:
+   ```
+   python3 site_helios.py setup
+   ```
+   - **RunPod API key**: the same one as the main website is fine (or make another at runpod.io, Settings, API
+     Keys). Nothing shows while you paste.
+   - **Phaethon-Nyx endpoint ID**: `uctnhvvkpryplq`, then `vllm`
+   - **Phaethon-Code-Nyx endpoint ID**: `dicdoh01bm169v`, then `vllm`
+   - **hyperion endpoint ID**: `j888de7rj6i7e7`
+   - **The limits**: Enter keeps them, but both websites spend from the same RunPod account, so a smaller
+     **dollars a month** here (say `10`) keeps the two together low.
+4. `python3 site_helios.py check` says whether this website can reach the endpoints.
+5. **Reload** on the Web tab.
+
+Then open `https://NAME.pythonanywhere.com/helios/key`, sign in with your email, and press **Make a key**. Copy the
+key, and on your computer type the line the page shows, then paste the key. In the Helios app on your computer:
+**Use a Helios key**, then **Made on the backup website?**, and put this website's address in. Until step 3 is
+done, `/helios/app` opens and says the models aren't set up here yet.
 
 ## Updating it
 
